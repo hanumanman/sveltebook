@@ -22,10 +22,7 @@
     dark = nextDark
     document.documentElement.dataset.theme = nextDark ? 'dark' : 'light'
     const meta = document.querySelector('meta[name="theme-color"]')
-    const paper = getComputedStyle(document.documentElement)
-      .getPropertyValue('--color-paper-100')
-      .trim()
-    if (meta && paper) meta.setAttribute('content', paper)
+    if (meta) meta.setAttribute('content', nextDark ? '#101417' : '#f3f2ee')
     if (persist) localStorage.setItem('theme', nextDark ? 'dark' : 'light')
   }
 
@@ -44,10 +41,8 @@
   })
 </script>
 
-<header id="blackbook-header" class="sticky top-0 z-40 border-b-2 border-ink bg-paper-50">
-  <div
-    class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8"
-  >
+<header id="blackbook-header" class="sticky top-0 z-40 border-b border-line bg-sheet">
+  <div class="wrap flex h-16 items-center justify-between gap-2">
     <a
       href="/"
       class="group inline-flex shrink-0 items-center gap-2.5"
@@ -55,21 +50,23 @@
     >
       <span
         aria-hidden="true"
-        class="grid h-8 w-8 place-items-center border-2 border-ink bg-vermilion-500 font-display text-lg leading-none font-extrabold text-paper-50 transition-colors group-hover:bg-vermilion-600"
+        class="grid h-7 w-7 place-items-center rounded-[2px] bg-band font-mono text-[0.8125rem] leading-none font-bold text-on-band"
       >
         B
       </span>
-      <span class="font-display text-[1.35rem] leading-none font-extrabold tracking-[-0.04em]">
+      <span class="font-display text-[1.5rem] leading-none font-bold tracking-[-0.02em] text-ink">
         Blackbook
       </span>
     </a>
 
-    <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+    <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-1.5">
       <a
         href="/"
         class={cn(
-          'hidden px-2 py-2 font-label text-xs font-semibold tracking-[0.1em] uppercase transition-colors hover:text-vermilion-600 sm:inline-flex',
-          path === '/' ? 'text-vermilion-600 underline decoration-2 underline-offset-4' : 'text-ink'
+          'hidden px-2 py-2 text-[13px] font-medium transition-colors hover:text-ink sm:inline-flex',
+          path === '/'
+            ? 'font-semibold text-action underline decoration-1 underline-offset-4'
+            : 'text-ink-soft'
         )}
         aria-current={path === '/' ? 'page' : undefined}
       >
@@ -78,23 +75,22 @@
       <a
         href="/upload"
         class={cn(
-          'inline-flex items-center gap-1.5 px-2 py-2 font-label text-xs font-semibold tracking-[0.1em] uppercase transition-colors hover:text-vermilion-600',
+          'inline-flex items-center gap-1.5 px-2 py-2 text-[13px] font-medium transition-colors hover:bg-hover hover:text-ink',
           path.startsWith('/upload')
-            ? 'text-vermilion-600 underline decoration-2 underline-offset-4'
-            : 'text-ink'
+            ? 'font-semibold text-action underline decoration-1 underline-offset-4'
+            : 'text-ink-soft'
         )}
         aria-label="Upload chapters"
         title="Upload chapters"
         aria-current={path.startsWith('/upload') ? 'page' : undefined}
       >
-        <Upload size={17} aria-hidden="true" />
+        <Upload size={16} aria-hidden="true" />
         <span class="hidden sm:inline">Upload</span>
       </a>
-      <Button
-        variant="ghost"
-        size="sm"
-        class="px-2"
+      <button
+        type="button"
         onclick={toggleTheme}
+        class="grid h-9 w-9 cursor-pointer place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-hover hover:text-ink"
         aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
         title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       >
@@ -103,15 +99,15 @@
         {:else}
           <Moon size={16} aria-hidden="true" />
         {/if}
-      </Button>
+      </button>
 
-      <span class="mx-1 hidden h-6 w-px bg-ink/25 sm:block" aria-hidden="true"></span>
+      <span class="mx-1 hidden h-5 w-px bg-line sm:block" aria-hidden="true"></span>
 
       {#if session}
         {#if user?.id}
           <span class="flex items-center gap-2 pl-1 text-sm font-semibold text-ink">
             <span
-              class="grid h-8 w-8 place-items-center border-2 border-ink bg-pine-100 font-label text-xs font-bold uppercase"
+              class="grid h-8 w-8 place-items-center rounded-[2px] border border-line-strong bg-manila font-mono text-[0.6875rem] font-bold text-ink uppercase"
               aria-hidden="true"
             >
               {user.username.slice(0, 1).toUpperCase()}
@@ -136,10 +132,10 @@
         <a
           href="/login/google"
           data-sveltekit-preload-data="off"
-          class="btn btn-primary btn-sm"
+          class="btn btn-secondary btn-sm border-action px-2.5 text-action sm:px-3"
           aria-label="Sign in with Google"
         >
-          <LogIn size={15} aria-hidden="true" />
+          <LogIn size={14} aria-hidden="true" />
           <span>Sign in</span>
         </a>
       {/if}

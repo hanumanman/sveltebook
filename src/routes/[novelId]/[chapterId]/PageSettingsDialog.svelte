@@ -58,19 +58,24 @@
   onclick={handleBackdropClick}
   onclose={handleDialogClose}
 >
-  <div class="flex max-h-[calc(100dvh-2rem)] flex-col border-2 border-ink bg-paper-50 shadow-float">
-    <div class="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 sm:px-6">
-      <h2 id="settings-title" class="font-display text-2xl font-extrabold tracking-[-0.03em]">
+  <div
+    class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
+  >
+    <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+      <h2
+        id="settings-title"
+        class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]"
+      >
         Reading settings
       </h2>
       <button
         type="button"
         onclick={toggleDialogFn}
-        class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-paper-50 text-ink transition-colors hover:bg-paper-200"
+        class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
         aria-label="Close reading settings"
         title="Close reading settings"
       >
-        <X size={18} aria-hidden="true" />
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
 
@@ -78,7 +83,7 @@
       <section aria-labelledby="text-settings-heading">
         <h3
           id="text-settings-heading"
-          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+          class="font-display text-[1.125rem] leading-tight font-semibold tracking-[-0.01em]"
         >
           Text
         </h3>
@@ -87,13 +92,13 @@
             <div class="flex items-center justify-between gap-3">
               <label
                 for="font-size"
-                class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+                class="font-label text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-soft uppercase"
               >
                 Font size
               </label>
               <output
                 for="font-size"
-                class="font-label text-xs font-semibold text-ink-muted tabular-nums"
+                class="font-mono text-[0.6875rem] font-medium text-ink-muted tabular-nums"
               >
                 {pageSettings.fontSize.toFixed(1)} px
               </output>
@@ -101,7 +106,7 @@
             <input
               id="font-size"
               type="range"
-              class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
+              class="mt-3 h-2 w-full cursor-pointer accent-stamp"
               bind:value={pageSettings.fontSize}
               min="14"
               max="28"
@@ -113,13 +118,13 @@
             <div class="flex items-center justify-between gap-3">
               <label
                 for="line-height"
-                class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+                class="font-label text-[0.6875rem] font-semibold tracking-[0.08em] text-ink-soft uppercase"
               >
                 Line height
               </label>
               <output
                 for="line-height"
-                class="font-label text-xs font-semibold text-ink-muted tabular-nums"
+                class="font-mono text-[0.6875rem] font-medium text-ink-muted tabular-nums"
               >
                 {pageSettings.lineHeight.toFixed(2)}
               </output>
@@ -127,7 +132,7 @@
             <input
               id="line-height"
               type="range"
-              class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
+              class="mt-3 h-2 w-full cursor-pointer accent-stamp"
               bind:value={pageSettings.lineHeight}
               min="1.2"
               max="2.4"
@@ -137,10 +142,10 @@
         </div>
       </section>
 
-      <section aria-labelledby="theme-settings-heading" class="mt-6 border-t border-ink/20 pt-5">
+      <section aria-labelledby="theme-settings-heading" class="mt-6 border-t border-line pt-5">
         <h3
           id="theme-settings-heading"
-          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+          class="font-display text-[1.125rem] leading-tight font-semibold tracking-[-0.01em]"
         >
           Theme
         </h3>
@@ -148,10 +153,10 @@
           {#each themesArray as { key, value } (key)}
             <button
               type="button"
-              class="flex h-15 cursor-pointer flex-col items-center justify-center gap-0.5 border-2 px-1 transition-colors {pageSettings.theme ===
+              class="flex h-15 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[2px] border px-1 transition-colors {pageSettings.theme ===
               key
-                ? 'border-ink ring-2 ring-vermilion-500 ring-offset-2 ring-offset-paper-50'
-                : 'border-ink/30 hover:border-ink'}"
+                ? 'border-stamp ring-2 ring-stamp ring-offset-2 ring-offset-sheet'
+                : 'border-line-strong hover:border-ink-muted'}"
               style="background-color: {value.background}; color: {value.color};"
               onclick={() => {
                 pageSettings.theme = key
@@ -162,7 +167,7 @@
             >
               <span class="font-reading text-base leading-none font-semibold">Aa</span>
               <span
-                class="max-w-full truncate font-label text-[9px] font-semibold tracking-[0.04em] uppercase"
+                class="max-w-full truncate font-label text-[0.5rem] font-semibold tracking-[0.04em] uppercase"
               >
                 {value.label}
               </span>
@@ -171,12 +176,13 @@
         </div>
 
         <div
-          class="mt-4 border-2 p-4"
+          class="mt-4 rounded-[2px] border p-4"
           style="border-color: {themes[pageSettings.theme].rule}; background-color: {themes[
             pageSettings.theme
           ].background}; color: {themes[pageSettings.theme].color};"
         >
           <p
+            lang={previewText?.trim() ? 'vi' : undefined}
             class="line-clamp-3 font-reading"
             style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
           >
@@ -185,10 +191,10 @@
         </div>
       </section>
 
-      <section aria-labelledby="reading-settings-heading" class="mt-6 border-t border-ink/20 pt-5">
+      <section aria-labelledby="reading-settings-heading" class="mt-6 border-t border-line pt-5">
         <h3
           id="reading-settings-heading"
-          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+          class="font-display text-[1.125rem] leading-tight font-semibold tracking-[-0.01em]"
         >
           Reading flow
         </h3>
@@ -196,11 +202,11 @@
           <input
             type="checkbox"
             bind:checked={pageSettings.infiniteReading}
-            class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-vermilion-500"
+            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-stamp"
           />
           <span>
-            <span class="block font-display text-base font-bold">Infinite reading</span>
-            <span class="mt-0.5 block text-sm leading-relaxed text-ink-muted">
+            <span class="block text-sm font-semibold text-ink">Infinite reading</span>
+            <span class="mt-0.5 block font-reading text-[0.8125rem] leading-relaxed text-ink-soft">
               Load the next chapter as you scroll toward the end.
             </span>
           </span>
@@ -208,7 +214,7 @@
       </section>
     </div>
 
-    <div class="flex gap-2 border-t-2 border-ink px-5 py-4 sm:px-6">
+    <div class="flex gap-2 border-t border-line px-5 py-4 sm:px-6">
       <Button variant="secondary" class="flex-1" onclick={() => pageSettings.reset()}>Reset</Button>
       <Button class="flex-1" onclick={toggleDialogFn}>Save & close</Button>
     </div>

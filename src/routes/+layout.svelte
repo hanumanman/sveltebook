@@ -13,10 +13,10 @@
   const isNavigating = $derived(navigating?.to != null)
 </script>
 
-<div class="flex min-h-dvh flex-col bg-paper-100">
+<div class="flex min-h-dvh flex-col bg-field text-ink">
   <a
     href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:border-2 focus:border-ink focus:bg-paper-50 focus:px-4 focus:py-2 focus:font-label focus:text-xs focus:font-semibold focus:tracking-wider focus:uppercase"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[2px] focus:border focus:border-line-strong focus:bg-sheet focus:px-4 focus:py-2 focus:font-label focus:text-xs focus:font-semibold focus:tracking-wider focus:text-ink focus:uppercase"
   >
     Skip to content
   </a>

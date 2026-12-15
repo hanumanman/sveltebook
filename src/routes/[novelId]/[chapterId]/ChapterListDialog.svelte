@@ -98,30 +98,32 @@
   onclose={handleDialogClose}
 >
   <div
-    class="flex h-[min(42rem,calc(100dvh-2rem))] flex-col border-2 border-ink bg-paper-50 shadow-float"
+    class="flex h-[min(42rem,calc(100dvh-2rem))] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
   >
-    <div class="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-4">
-      <div class="min-w-0">
-        <h2 id="chapter-list-title" class="font-display text-2xl font-extrabold tracking-[-0.03em]">
-          Table of contents
-        </h2>
-      </div>
+    <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+      <h2
+        id="chapter-list-title"
+        class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]"
+      >
+        Table of contents
+      </h2>
       <button
         type="button"
         onclick={toggleDialogFn}
-        class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-paper-50 text-ink transition-colors hover:bg-paper-200"
+        class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
         aria-label="Close chapter list"
         title="Close chapter list"
       >
-        <X size={18} aria-hidden="true" />
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
 
-    <div class="border-b border-ink/20 px-5 py-3">
+    <div class="border-b border-line px-5 py-3">
       <label for="chapter-search" class="sr-only">Search chapters</label>
       <div class="relative">
         <Search
-          size={17}
+          size={15}
+          strokeWidth={1.8}
           class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
           aria-hidden="true"
         />
@@ -130,17 +132,17 @@
           type="search"
           bind:value={searchQuery}
           placeholder="Search by chapter number or title"
-          class="field min-h-10 py-2 pr-9 pl-9 text-sm"
+          class="field h-10 min-h-0 py-2 pr-9 pl-9 text-sm"
           autocomplete="off"
         />
         {#if searchQuery}
           <button
             type="button"
             onclick={() => (searchQuery = '')}
-            class="absolute top-1/2 right-2.5 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center text-ink transition-colors hover:text-vermilion-600"
+            class="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
             aria-label="Clear chapter search"
           >
-            <X size={16} aria-hidden="true" />
+            <X size={15} aria-hidden="true" />
           </button>
         {/if}
       </div>
@@ -150,26 +152,26 @@
       {#if loading}
         <div class="space-y-1 px-5 py-3" role="status" aria-label="Loading chapters">
           {#each { length: 6 } as _, index (index)}
-            <div class="flex items-center gap-3 border-b border-ink/10 py-3">
-              <div class="skeleton h-5 w-8"></div>
-              <div class="skeleton h-5 flex-1"></div>
+            <div class="flex items-center gap-3 border-b border-line py-3">
+              <div class="skeleton h-4 w-7"></div>
+              <div class="skeleton h-4 flex-1"></div>
             </div>
           {/each}
         </div>
       {:else if error}
         <div class="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-          <p class="font-reading text-base text-ink-soft">{error}</p>
+          <p class="font-reading text-[0.975rem] text-ink-soft">{error}</p>
           <button type="button" class="btn btn-secondary btn-sm mt-4" onclick={retryFetch}>
-            <RefreshCw size={14} aria-hidden="true" />
+            <RefreshCw size={13} aria-hidden="true" />
             Try again
           </button>
         </div>
       {:else if filteredChapters.length === 0}
         <div class="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-          <p class="font-display text-xl font-extrabold tracking-[-0.02em]">
+          <p class="font-display text-xl font-semibold tracking-[-0.02em]">
             {chapters.length === 0 ? 'No chapters yet' : 'No chapters match that search'}
           </p>
-          <p class="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">
+          <p class="mt-1.5 max-w-sm font-reading text-sm leading-relaxed text-ink-soft">
             {chapters.length === 0
               ? 'Chapters will appear here after they are uploaded.'
               : `Nothing matched “${searchQuery.trim()}”. Try a chapter number or part of a title.`}
@@ -185,7 +187,7 @@
           {/if}
         </div>
       {:else}
-        <ul class="divide-y divide-ink/15 px-2 py-1">
+        <ul class="divide-y divide-line px-2 py-1">
           {#each filteredChapters as chapter (chapter.id)}
             {@const isCurrent = chapter.chapter_number === currentChapterNumber}
             <li>
@@ -193,26 +195,33 @@
                 href={`/${novelId}/${chapter.chapter_number}`}
                 class={cn(
                   'flex items-center gap-3 px-3 py-3 transition-colors',
-                  isCurrent ? 'bg-paper-200' : 'hover:bg-paper-100'
+                  isCurrent ? 'bg-manila' : 'hover:bg-field'
                 )}
                 aria-current={isCurrent ? 'page' : undefined}
                 onclick={toggleDialogFn}
               >
                 <span
                   class={cn(
-                    'w-10 shrink-0 text-right font-display text-base leading-none font-extrabold tabular-nums',
-                    isCurrent ? 'text-vermilion-600' : 'text-ink-muted'
+                    'w-8 shrink-0 text-right font-mono text-[0.6875rem] font-medium tabular-nums',
+                    isCurrent ? 'text-due' : 'text-ink-muted'
                   )}
                 >
-                  {chapter.chapter_number}
+                  {String(chapter.chapter_number).padStart(2, '0')}
                 </span>
-                <span class="min-w-0 flex-1 truncate font-reading text-sm text-ink sm:text-base">
+                <span
+                  lang="vi"
+                  class="min-w-0 flex-1 truncate font-reading text-sm text-ink sm:text-[0.9375rem]"
+                >
                   {chapter.chapter_name}
                 </span>
                 {#if isCurrent}
-                  <span class="label-caps shrink-0 text-[10px] text-vermilion-600">Current</span>
+                  <span
+                    class="shrink-0 font-mono text-[0.5625rem] font-medium tracking-[0.08em] text-due uppercase"
+                  >
+                    Current
+                  </span>
                 {/if}
-                <ChevronRight size={16} class="shrink-0 text-ink-muted" aria-hidden="true" />
+                <ChevronRight size={15} class="shrink-0 text-ink-muted" aria-hidden="true" />
               </a>
             </li>
           {/each}
@@ -221,8 +230,8 @@
     </div>
 
     {#if loaded && chapters.length > 0}
-      <div class="border-t border-ink/20 px-5 py-3">
-        <p class="font-label text-xs font-semibold tracking-[0.04em] text-ink-muted tabular-nums">
+      <div class="border-t border-line px-5 py-3">
+        <p class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted tabular-nums">
           Showing {filteredChapters.length} of {chapters.length}
           {chapters.length === 1 ? 'chapter' : 'chapters'}
         </p>

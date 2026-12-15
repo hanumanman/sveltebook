@@ -8,41 +8,46 @@
   <title>{page.status} · Blackbook</title>
 </svelte:head>
 
-<section class="border-b-2 border-ink bg-vermilion-500 text-paper-50">
-  <div class="mx-auto flex h-12 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+<div class="wrap pt-5 pb-12 lg:pt-6 lg:pb-16">
+  <div class="flex items-center justify-between gap-4 border-b border-line pb-2.5">
     <a
       href="/"
-      class="inline-flex items-center gap-1.5 font-label text-xs font-semibold tracking-[0.1em] uppercase transition-colors hover:text-paper-100"
+      class="meta-mono inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-stamp"
     >
-      <ArrowLeft size={16} aria-hidden="true" />
+      <ArrowLeft size={13} aria-hidden="true" />
       Catalog
     </a>
+    <span class="meta-mono text-ink-muted">
+      {page.status === 404 ? 'Page not found' : 'Something went wrong'}
+    </span>
   </div>
-</section>
 
-<div class="mx-auto flex max-w-7xl items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-  <div class="w-full max-w-2xl border-2 border-ink bg-paper-50 p-6 shadow-paper sm:p-10">
+  <div
+    class="mx-auto mt-10 max-w-2xl rounded-[2px] border border-line-strong bg-sheet p-6 sm:mt-14 sm:p-10"
+  >
     <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
       <div
-        class="grid h-16 w-16 shrink-0 place-items-center border-2 border-ink bg-vermilion-500 text-paper-50"
+        class="grid h-14 w-14 shrink-0 place-items-center rounded-[2px] border border-line-strong bg-manila text-action"
       >
-        <BookX size={30} strokeWidth={1.8} aria-hidden="true" />
+        <BookX size={26} strokeWidth={1.7} aria-hidden="true" />
       </div>
       <div class="min-w-0">
-        <p class="font-display text-6xl leading-none font-extrabold tracking-[-0.04em] sm:text-7xl">
+        <p
+          class="font-display text-[3.5rem] leading-none font-semibold tracking-[-0.04em] sm:text-[4rem]"
+        >
           {page.status}
         </p>
         <h1
-          class="mt-3 font-display text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl"
+          class="mt-3 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]"
         >
           {page.error?.message || 'An unexpected error occurred'}
         </h1>
-        <p class="mt-2 max-w-md font-reading text-base leading-relaxed text-ink-soft">
+        <p class="mt-2 max-w-md font-reading text-[0.9875rem] leading-relaxed text-ink-soft">
           That page could not be opened. Go back to the catalog to find another installment.
         </p>
         <div class="mt-6">
-          <LinkButton href="/" size="lg">
-            <ArrowLeft size={17} aria-hidden="true" />
+          <LinkButton href="/">
+            <ArrowLeft size={14} aria-hidden="true" />
             Return to catalog
           </LinkButton>
         </div>

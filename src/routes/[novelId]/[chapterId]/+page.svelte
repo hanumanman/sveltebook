@@ -1,6 +1,6 @@
 <script lang="ts">
   import { preloadData } from '$app/navigation'
-  import SewingProgress from '$lib/components/SewingProgress.svelte'
+  import StampProgress from '$lib/components/StampProgress.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
   import {
     ArrowLeft,
@@ -24,11 +24,21 @@
   const prevChapter = $derived(chapter_number - 1)
   const nextChapter = $derived(chapter_number + 1)
   const paragraphs = $derived(plainContentToParagraphs(chapter_content))
-  const previewText = $derived(paragraphs[0] ?? chapter_content.slice(0, 220))
+  const previewText = $derived.by(() => {
+    const sample =
+      paragraphs.find((paragraph) => paragraph.trim().length > 80) ??
+      paragraphs[paragraphs.length - 1] ??
+      chapter_content
+    return sample.trim().slice(0, 240)
+  })
   const theme = $derived(themes[pageSettings.theme] ?? themes.default)
 
   const hasNextChapter = $derived(chapter_number < data.chapter_count)
   const hasPrevChapter = $derived(prevChapter > 0)
+
+  function pad2(value: number | string): string {
+    return String(value).padStart(2, '0')
+  }
 
   function saveProgress(
     progressChapterNumber = chapter_number,
@@ -213,10 +223,10 @@
 />
 
 <div
-  class="reader-page min-h-screen bg-paper-100 pb-12"
+  class="reader-page min-h-screen bg-field pb-12"
   style="--reader-bg: {theme.background}; --reader-fg: {theme.color}; --reader-muted: {theme.muted}; --reader-rule: {theme.rule}; --reader-accent: {theme.accent};"
 >
-  <div class="sticky top-16 z-30 border-b-2 border-ink bg-vermilion-500 text-paper-50">
+  <div class="sticky top-16 z-30 border-b border-line bg-band text-on-band">
     <div class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
       <a
         href={`/${novel_id}`}
@@ -224,44 +234,50 @@
         aria-label="Back to novel"
         title="Back to novel"
       >
-        <ArrowLeft size={17} aria-hidden="true" />
+        <ArrowLeft size={16} aria-hidden="true" />
         <span class="hidden sm:inline">Novel</span>
       </a>
 
       <div class="hidden min-w-0 flex-1 items-baseline justify-center gap-2 md:flex">
-        <span class="label-caps shrink-0 text-paper-50">Chapter {chapter_number}</span>
-        <span class="truncate font-reading text-sm text-paper-50">{chapter_name}</span>
+        <span
+          class="shrink-0 font-mono text-[0.625rem] font-medium tracking-[0.1em] text-on-band uppercase"
+        >
+          Chapter {pad2(chapter_number)}
+        </span>
+        <span lang="vi" class="truncate font-reading text-sm text-on-band-muted">
+          {chapter_name}
+        </span>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5">
         {#if hasPrevChapter}
           <a
             href={`/${novel_id}/${prevChapter}`}
-            class="toolbar-btn border-transparent px-1.5"
+            class="toolbar-btn border-transparent px-2"
             aria-label="Previous chapter"
             title="Previous chapter"
           >
-            <ChevronLeft size={18} aria-hidden="true" />
+            <ChevronLeft size={17} aria-hidden="true" />
           </a>
         {/if}
         {#if hasNextChapter}
           <a
             href={`/${novel_id}/${nextChapter}`}
-            class="toolbar-btn border-transparent px-1.5"
+            class="toolbar-btn border-transparent px-2"
             aria-label="Next chapter"
             title="Next chapter"
           >
-            <ChevronRight size={18} aria-hidden="true" />
+            <ChevronRight size={17} aria-hidden="true" />
           </a>
         {/if}
         <button
           type="button"
           onclick={() => scrollPage('bottom')}
-          class="toolbar-btn border-transparent px-1.5"
+          class="toolbar-btn border-transparent px-2"
           aria-label="Scroll to chapter end"
           title="Scroll to chapter end"
         >
-          <ChevronsDown size={17} aria-hidden="true" />
+          <ChevronsDown size={16} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -270,7 +286,7 @@
           aria-label="Open table of contents"
           title="Table of contents"
         >
-          <List size={16} aria-hidden="true" />
+          <List size={15} aria-hidden="true" />
           <span class="hidden sm:inline">Contents</span>
         </button>
         <button
@@ -280,7 +296,7 @@
           aria-label="Open reading settings"
           title="Reading settings"
         >
-          <SlidersHorizontal size={16} aria-hidden="true" />
+          <SlidersHorizontal size={15} aria-hidden="true" />
           <span class="hidden sm:inline">Display</span>
         </button>
       </div>
@@ -288,27 +304,31 @@
   </div>
 
   <div class="mx-auto max-w-5xl px-3 pt-5 sm:px-6 sm:pt-8">
-    <div class="reader-sheet mx-auto max-w-[860px] border-2 border-ink shadow-paper">
+    <div
+      class="reader-sheet mx-auto max-w-[860px] overflow-hidden rounded-[2px] border"
+      style="border-color: var(--reader-rule);"
+    >
       <header
-        class="border-b px-5 pt-6 pb-5 sm:px-10 sm:pt-9 sm:pb-7"
+        class="border-b px-5 pt-6 pb-5 sm:px-10 sm:pt-8 sm:pb-6"
         style="border-color: var(--reader-rule);"
       >
         <div
-          class="mx-auto flex max-w-[68ch] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+          class="mx-auto flex max-w-[68ch] flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
         >
           <div class="min-w-0">
-            <p class="reader-note">{novelName}</p>
-            <div class="mt-2 flex items-end gap-4">
+            <p lang="vi" class="reader-note">{novelName}</p>
+            <div class="mt-2.5 flex items-end gap-4">
               <span
                 aria-hidden="true"
-                class="font-display text-6xl leading-[0.78] font-extrabold tracking-[-0.04em] sm:text-7xl"
+                class="font-display text-[3.5rem] leading-[0.78] font-semibold tracking-[-0.04em] sm:text-[4rem]"
               >
-                {chapter_number}
+                {pad2(chapter_number)}
               </span>
               <div class="min-w-0 pb-0.5">
-                <p class="reader-note">Chapter {chapter_number}</p>
+                <p class="reader-note">Chapter {pad2(chapter_number)}</p>
                 <h1
-                  class="mt-1 font-display text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl"
+                  lang="vi"
+                  class="mt-1 font-display text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.875rem]"
                 >
                   {chapter_name}
                 </h1>
@@ -317,17 +337,15 @@
           </div>
 
           <div class="w-full shrink-0 sm:w-56">
-            <SewingProgress
+            <StampProgress
               value={chapter_number}
-              max={data.chapter_count}
+              max={Number(data.chapter_count)}
               compact={true}
-              fg={theme.color}
-              bg={theme.background}
-              accent={theme.accent}
+              tone="reader"
               label={`Chapter ${chapter_number} of ${data.chapter_count}`}
             />
-            <p class="reader-note mt-1 text-right tabular-nums">
-              {chapter_number} / {data.chapter_count}
+            <p class="reader-note mt-1.5 text-right tabular-nums">
+              {pad2(chapter_number)} / {pad2(data.chapter_count)}
             </p>
           </div>
         </div>
@@ -338,12 +356,13 @@
           {#each loadedChapters as loadedChapter, index (loadedChapter.number)}
             {#if index > 0}
               <div
-                class="mx-auto mb-5 max-w-[68ch] border-t-2 pt-8"
+                class="mx-auto mb-5 max-w-[68ch] border-t pt-8"
                 style="border-color: var(--reader-rule);"
               >
-                <p class="reader-note">Chapter {loadedChapter.number}</p>
+                <p class="reader-note">Chapter {pad2(loadedChapter.number)}</p>
                 <h2
-                  class="mt-1 font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] sm:text-3xl"
+                  lang="vi"
+                  class="mt-1.5 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]"
                 >
                   {loadedChapter.name}
                 </h2>
@@ -351,6 +370,7 @@
             {/if}
 
             <article
+              lang="vi"
               class="reader-body dropcap"
               style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
               aria-label={`Chapter ${loadedChapter.number}: ${loadedChapter.name}`}
@@ -363,7 +383,7 @@
 
           {#if currentMaxChapter < data.chapter_count}
             <div
-              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-6 text-center"
+              class="mx-auto mt-8 max-w-[68ch] border-t pt-6 text-center"
               style="border-color: var(--reader-rule);"
             >
               {#if loadNextError}
@@ -393,11 +413,11 @@
             </div>
           {:else}
             <div
-              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-8 text-center"
+              class="mx-auto mt-8 max-w-[68ch] border-t pt-8 text-center"
               style="border-color: var(--reader-rule);"
             >
               <p class="reader-note">End of the serial</p>
-              <h2 class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em]">
+              <h2 class="mt-2 font-display text-[1.75rem] font-semibold tracking-[-0.02em]">
                 You have caught up.
               </h2>
               <p class="mt-2 font-reading text-base" style="color: var(--reader-muted);">
@@ -413,6 +433,7 @@
           {/if}
         {:else}
           <article
+            lang="vi"
             class="reader-body dropcap"
             style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
             aria-label={`Chapter ${chapter_number}: ${chapter_name}`}
@@ -428,11 +449,11 @@
 
           {#if !hasNextChapter}
             <div
-              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-8 text-center"
+              class="mx-auto mt-8 max-w-[68ch] border-t pt-8 text-center"
               style="border-color: var(--reader-rule);"
             >
               <p class="reader-note">End of the serial</p>
-              <h2 class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em]">
+              <h2 class="mt-2 font-display text-[1.75rem] font-semibold tracking-[-0.02em]">
                 You have caught up.
               </h2>
               <p class="mt-2 font-reading text-base" style="color: var(--reader-muted);">
@@ -455,12 +476,12 @@
             <div class="flex flex-wrap items-center gap-2">
               {#if hasPrevChapter}
                 <a href={`/${novel_id}/${prevChapter}`} class="reader-btn">
-                  <ChevronLeft size={16} aria-hidden="true" />
+                  <ChevronLeft size={15} aria-hidden="true" />
                   Previous
                 </a>
               {/if}
               <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
-                <ChevronUp size={16} aria-hidden="true" />
+                <ChevronUp size={15} aria-hidden="true" />
                 Top
               </button>
             </div>
@@ -468,7 +489,7 @@
             {#if hasNextChapter}
               <a href={`/${novel_id}/${nextChapter}`} class="reader-btn reader-btn-primary">
                 Next chapter
-                <ChevronRight size={16} aria-hidden="true" />
+                <ChevronRight size={15} aria-hidden="true" />
               </a>
             {/if}
           </div>

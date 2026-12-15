@@ -6,12 +6,25 @@ import { type TSelectNovel } from '../schema'
 
 export interface INovel extends Omit<TSelectNovel, 'novel_genre'> {
   novel_genre: string[]
+  chapter_count: number
 }
 
 export async function getAllNovels(): Promise<INovel[]> {
-  return (await db.select().from(novelsTable)).map((novel) => ({
+  const [novels, counts] = await Promise.all([
+    db.select().from(novelsTable),
+    db
+      .select({ novel_id: chaptersTable.novel_id, chapter_count: count() })
+      .from(chaptersTable)
+      .groupBy(chaptersTable.novel_id)
+  ])
+
+  return novels.map((novel) => ({
     ...novel,
-    novel_genre: novel.novel_genre.split(',')
+    novel_genre: novel.novel_genre
+      .split(',')
+      .map((genre) => genre.trim())
+      .filter(Boolean),
+    chapter_count: counts.find((row) => row.novel_id === novel.id)?.chapter_count ?? 0
   }))
 }
 
