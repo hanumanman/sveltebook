@@ -1,22 +1,18 @@
 <script lang="ts">
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
-  import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { ChevronDown } from 'lucide-svelte'
 
   const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0] as const
-  const player = TikTokPlayer.getInstance()
+  const player = SpeechPlayer.getInstance()
 
   let isOpen = $state(false)
-  let currentSpeed = $state(getLocalStorageItem('tiktokPlaybackRate', 1.0, parseFloat))
 
   function toggleMenu() {
     isOpen = !isOpen
   }
 
   function setSpeed(speed: number) {
-    currentSpeed = speed
     player.setPlaybackRate(speed)
-    setLocalStorageItem('tiktokPlaybackRate', speed, String)
     isOpen = false
   }
 
@@ -43,10 +39,10 @@
     class="player-btn gap-1"
     aria-haspopup="menu"
     aria-expanded={isOpen}
-    aria-label={`Playback speed: ${currentSpeed}x`}
+    aria-label={`Playback speed: ${player.playbackRate}x`}
     title="Playback speed"
   >
-    <span class="font-label text-xs font-semibold tabular-nums">{currentSpeed}x</span>
+    <span class="font-label text-xs font-semibold tabular-nums">{player.playbackRate}x</span>
     <ChevronDown size={14} aria-hidden="true" />
   </button>
 
@@ -58,7 +54,7 @@
           onclick={() => setSpeed(speed)}
           class="player-menu-item tabular-nums"
           role="menuitem"
-          aria-current={currentSpeed === speed ? 'true' : undefined}
+          aria-current={player.playbackRate === speed ? 'true' : undefined}
         >
           {speed}x
         </button>

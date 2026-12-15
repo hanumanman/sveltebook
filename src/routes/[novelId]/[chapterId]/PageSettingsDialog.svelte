@@ -2,7 +2,7 @@
   import { browser } from '$app/environment'
   import Button from '$lib/components/Button.svelte'
   import VoiceSelector from '$lib/components/VoiceSelector.svelte'
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
   import { X } from 'lucide-svelte'
 
@@ -16,21 +16,14 @@
 
   let { open, toggleDialogFn, previewText }: Props = $props()
 
-  const tts = TikTokPlayer.getInstance()
+  const player = SpeechPlayer.getInstance()
 
   let dialogEl: HTMLDialogElement | undefined = $state()
-  let playbackSpeed = $state(1.0)
   let autoplay = $state(false)
 
   $effect(() => {
     if (!browser) return
-    playbackSpeed = getLocalStorageItem('tiktokPlaybackRate', 1, parseFloat)
-    autoplay = getLocalStorageItem('tiktokAutoplay', false, (value) => value === 'true')
-  })
-
-  $effect(() => {
-    if (!browser) return
-    tts.setPlaybackRate(playbackSpeed)
+    autoplay = getLocalStorageItem('speechAutoplay', false, (value) => value === 'true')
   })
 
   const themesArray = Object.entries(themes).map(([key, value]) => ({
@@ -248,7 +241,7 @@
             type="checkbox"
             bind:checked={autoplay}
             onchange={(event) => {
-              setLocalStorageItem('tiktokAutoplay', event.currentTarget.checked, String)
+              setLocalStorageItem('speechAutoplay', event.currentTarget.checked, String)
             }}
             class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-vermilion-500"
           />
@@ -272,14 +265,15 @@
               for="playback-speed"
               class="font-label text-xs font-semibold text-ink-muted tabular-nums"
             >
-              {playbackSpeed.toFixed(1)}x
+              {player.playbackRate.toFixed(1)}x
             </output>
           </div>
           <input
             id="playback-speed"
             type="range"
             class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
-            bind:value={playbackSpeed}
+            value={player.playbackRate}
+            oninput={(event) => player.setPlaybackRate(Number(event.currentTarget.value))}
             min="0.5"
             max="2.0"
             step="0.1"

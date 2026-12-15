@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from '$app/environment'
   import { goto } from '$app/navigation'
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { getLocalStorageItem } from '$lib/utils/localStorage'
 
   import FullPlayer from './FullPlayer.svelte'
@@ -15,13 +15,16 @@
   }
 
   let { text, nextPageUrl, theme }: Props = $props()
-  const player = TikTokPlayer.getInstance()
+  const player = SpeechPlayer.getInstance()
 
   let isInViewport = $state(true)
-  let hasMounted = false
+  let loadedText: string | null = null
 
   const shouldShowMiniPlayer = $derived(
-    !isInViewport && (player.playbackState === 'playing' || player.playbackState === 'paused')
+    !isInViewport &&
+      (player.playbackState === 'playing' ||
+        player.playbackState === 'paused' ||
+        player.playbackState === 'loading')
   )
 
   function observeIntersection(node: HTMLElement) {
@@ -57,8 +60,7 @@
         player.resume()
         break
       case 'stopped': {
-        const voice = getLocalStorageItem('tiktokVoice', 'female') as 'male' | 'female'
-        player.play(text, voice, nextPageUrl ? () => goto(nextPageUrl) : undefined)
+        player.play(text, nextPageUrl ? () => goto(nextPageUrl) : undefined)
         break
       }
     }
@@ -93,12 +95,22 @@
   })
 
   $effect(() => {
-    if (!browser || hasMounted) return
+    if (!browser) return
 
-    hasMounted = true
-    if (getLocalStorageItem('tiktokAutoplay', false, (v) => v === 'true')) {
-      const voice = getLocalStorageItem('tiktokVoice', 'female') as 'male' | 'female'
-      player.play(text, voice, nextPageUrl ? () => goto(nextPageUrl) : undefined)
+    const currentText = text
+    if (loadedText === currentText) return
+    loadedText = currentText
+
+    player.stop()
+    if (getLocalStorageItem('speechAutoplay', false, (v) => v === 'true')) {
+      player.play(currentText, nextPageUrl ? () => goto(nextPageUrl) : undefined)
+    }
+  })
+
+  $effect(() => {
+    if (!browser) return
+    return () => {
+      player.stop()
     }
   })
 </script>

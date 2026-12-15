@@ -1,42 +1,23 @@
 <script lang="ts">
-  import { cn } from '$lib/utils'
-  import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
 
-  const voices = [
-    { id: 'female', name: 'Female' },
-    { id: 'male', name: 'Male' }
-  ] as const
-
-  let selectedVoice = $state(getLocalStorageItem('tiktokVoice', 'female'))
-
-  function handleVoiceChange(voiceId: 'male' | 'female') {
-    selectedVoice = voiceId
-    setLocalStorageItem('tiktokVoice', voiceId)
-  }
+  const player = SpeechPlayer.getInstance()
 </script>
 
-<fieldset class="grid grid-cols-2 gap-2">
-  <legend class="sr-only">Select narration voice</legend>
-  {#each voices as voice (voice.id)}
-    <label
-      class={cn(
-        'flex cursor-pointer items-center gap-2.5 border-2 px-3 py-2.5 transition-colors',
-        selectedVoice === voice.id
-          ? 'border-ink bg-ink text-paper-50'
-          : 'border-ink/30 bg-paper-50 text-ink hover:bg-paper-100'
-      )}
-    >
-      <input
-        type="radio"
-        name="voice"
-        value={voice.id}
-        checked={selectedVoice === voice.id}
-        onchange={() => handleVoiceChange(voice.id)}
-        class="h-4 w-4 accent-vermilion-500"
-      />
-      <span class="font-label text-xs font-semibold tracking-[0.08em] uppercase">
-        {voice.name}
-      </span>
-    </label>
-  {/each}
-</fieldset>
+<label class="block">
+  <span class="sr-only">Select narration voice</span>
+  <select
+    value={player.selectedVoiceURI}
+    onchange={(event) => player.setVoice(event.currentTarget.value)}
+    disabled={player.availableVoices.length === 0}
+    class="h-10 w-full cursor-pointer border-2 border-ink bg-paper-50 px-3 font-label text-xs font-semibold tracking-[0.04em] text-ink disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {#if player.availableVoices.length === 0}
+      <option value="">No voices available</option>
+    {:else}
+      {#each player.availableVoices as voice, index (voice.uri + index)}
+        <option value={voice.uri}>{voice.name} ({voice.lang})</option>
+      {/each}
+    {/if}
+  </select>
+</label>

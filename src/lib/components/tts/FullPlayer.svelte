@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { Headphones } from 'lucide-svelte'
 
   import PlayPauseButton from './PlayPauseButton.svelte'
@@ -15,6 +16,7 @@
   }
 
   let { text, nextPageUrl, theme }: Props = $props()
+  const player = SpeechPlayer.getInstance()
 </script>
 
 <div
@@ -33,6 +35,11 @@
       <SpeedMenu />
       <VoiceSelector />
     </div>
+    {#if player.errorMessage}
+      <p role="alert" class="font-reading text-sm" style="color: var(--reader-accent);">
+        {player.errorMessage}
+      </p>
+    {/if}
     <p class="reader-note flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       <Headphones size={13} aria-hidden="true" />
       <span>Listen to this chapter</span>

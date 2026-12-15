@@ -413,7 +413,9 @@
     right: 0;
     z-index: 50;
     min-width: 8rem;
-    overflow: hidden;
+    max-height: 16rem;
+    overflow-x: hidden;
+    overflow-y: auto;
     border: 1px solid var(--reader-rule);
     border-radius: 2px;
     background-color: var(--reader-bg);

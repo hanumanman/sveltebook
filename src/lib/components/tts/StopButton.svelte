@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { Square } from 'lucide-svelte'
 
   interface Props {
@@ -7,7 +7,7 @@
   }
 
   let { compact = false }: Props = $props()
-  const player = TikTokPlayer.getInstance()
+  const player = SpeechPlayer.getInstance()
 </script>
 
 <button

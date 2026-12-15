@@ -1,28 +1,22 @@
 <script lang="ts">
-  import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
   import { ChevronDown } from 'lucide-svelte'
-
-  const voices = [
-    { id: 'female', name: 'Female' },
-    { id: 'male', name: 'Male' }
-  ] as const
 
   interface Props {
     compact?: boolean
   }
 
   let { compact = false }: Props = $props()
+  const player = SpeechPlayer.getInstance()
 
   let isOpen = $state(false)
-  let selectedVoice = $state(getLocalStorageItem('tiktokVoice', 'female'))
 
   function toggleMenu() {
     isOpen = !isOpen
   }
 
-  function setVoice(voiceId: 'male' | 'female') {
-    selectedVoice = voiceId
-    setLocalStorageItem('tiktokVoice', voiceId)
+  function setVoice(voiceURI: string) {
+    player.setVoice(voiceURI)
     isOpen = false
   }
 
@@ -42,33 +36,32 @@
   })
 </script>
 
-<div class="voice-selector-container relative inline-block">
+<div class="voice-selector-container relative inline-block min-w-0">
   <button
     type="button"
     onclick={toggleMenu}
-    class="player-btn gap-1 {compact ? 'min-h-8 min-w-8 p-1.5' : ''}"
+    disabled={player.availableVoices.length === 0}
+    class="player-btn max-w-32 gap-1 {compact ? 'min-h-8 min-w-8 p-1.5' : ''}"
     aria-haspopup="menu"
     aria-expanded={isOpen}
-    aria-label={`Narration voice: ${voices.find((voice) => voice.id === selectedVoice)?.name}`}
+    aria-label={`Narration voice: ${player.selectedVoiceName}`}
     title="Narration voice"
   >
-    <span class="font-label text-xs font-semibold">
-      {voices.find((voice) => voice.id === selectedVoice)?.name}
-    </span>
-    <ChevronDown size={14} aria-hidden="true" />
+    <span class="font-label text-xs font-semibold truncate">{player.selectedVoiceName}</span>
+    <ChevronDown size={14} aria-hidden="true" class="shrink-0" />
   </button>
 
   {#if isOpen}
     <div class="player-menu" role="menu" aria-label="Voice options">
-      {#each voices as voice (voice.id)}
+      {#each player.availableVoices as voice, index (voice.uri + index)}
         <button
           type="button"
-          onclick={() => setVoice(voice.id)}
+          onclick={() => setVoice(voice.uri)}
           class="player-menu-item"
           role="menuitem"
-          aria-current={selectedVoice === voice.id ? 'true' : undefined}
+          aria-current={player.selectedVoiceURI === voice.uri ? 'true' : undefined}
         >
-          {voice.name}
+          {voice.name} <span class="opacity-60">{voice.lang}</span>
         </button>
       {/each}
     </div>

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
+  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
 
-  const player = TikTokPlayer.getInstance()
+  const player = SpeechPlayer.getInstance()
   const playbackStatus = $derived(player.playbackState)
 
   let containerWidth = $state(0)
