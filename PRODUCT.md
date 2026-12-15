@@ -12,11 +12,11 @@ Primary users are long-form readers who read serialized novels on desktop and mo
 
 ## Product Purpose
 
-Blackbook is a novel reading platform. It lets readers browse a catalog, open a novel, read chapters comfortably, resume saved progress, and listen to chapters with text-to-speech. Success means a reader can find a novel, resume or start reading, and stay in the text without friction.
+Blackbook is a novel reading platform. It lets readers browse a catalog, open a novel, read chapters comfortably, and resume saved progress. Success means a reader can find a novel, resume or start reading, and stay in the text without friction.
 
 ## Positioning
 
-The reader is built around long-form serialized fiction: chapter navigation, saved progress, reading settings, infinite reading, and chapter narration live in one reading surface. The catalog and novel pages lead back to that surface.
+The reader is built around long-form serialized fiction: chapter navigation, saved progress, reading settings, and infinite reading live in one reading surface. The catalog and novel pages lead back to that surface.
 
 ## Operating Context
 
@@ -28,7 +28,7 @@ Preserve all existing reader features and routes:
 
 - Catalog and fuzzy search by title or author.
 - Novel detail page with cover, metadata, genres, description, progress, chapter list, and chapter search dialog.
-- Chapter reader with previous and next navigation, chapter list, progress saving, themes, font size, line height, infinite reading, and text-to-speech with voice, speed, play/pause, stop, and autoplay.
+- Chapter reader with previous and next navigation, chapter list, progress saving, themes, font size, line height, and infinite reading.
 - Google login, logout, and saved progress for signed-in users.
 - Upload area for creating a novel and uploading or updating chapters. This area can be visually simpler than the reader.
 
@@ -40,7 +40,7 @@ The visible product name is Blackbook. The existing logo is a generic book icon 
 
 ## Evidence on Hand
 
-The repository contains the catalog, novel, chapter, upload, auth, and TTS implementations. There is no production database or real cover art in the repository. I have not verified real catalog content.
+The repository contains the catalog, novel, chapter, upload, and auth implementations. There is no production database or real cover art in the repository. I have not verified real catalog content.
 
 ## Product Principles
 

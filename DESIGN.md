@@ -256,7 +256,7 @@ Controls, fields, buttons, and chips have no shadow. Hover depth comes from a 2p
 
 ## Shapes
 
-Corners are square. Controls, fields, buttons, sheets, dialogs, reader buttons, and theme swatches use 2px corners. Search highlights use 1px corners. Genre chips use square 0px borders. No pill buttons, pill chips, or pill inputs exist. The only full-round shape is the browser scrollbar thumb and the small waveform bars in the TTS player.
+Corners are square. Controls, fields, buttons, sheets, dialogs, reader buttons, and theme swatches use 2px corners. Search highlights use 1px corners. Genre chips use square 0px borders. No pill buttons, pill chips, or pill inputs exist. The only full-round shape is the browser scrollbar thumb.
 
 Borders follow a two-weight rule: 2px ink for structural outlines, sheet borders, the top bar, series bands, dialog headers, and focus treatment on paper controls; 1px for inner dividers, list rows, chips, and the reader rule, using ink at 15-50% opacity or the active reader theme rule. Dashed 2px ink at 40% marks the file dropzone. The paper sheets, cover silhouettes, and drop caps create the recurring printed geometry; covers keep a 2:3 aspect ratio. Focus states use a 2px offset-3px ink outline on paper controls, pine focus outline on fields, paper-50 outline inside the vermilion toolbar, and reader accent outline inside the reader sheet.
 
@@ -267,7 +267,7 @@ Borders follow a two-weight rule: 2px ink for structural outlines, sheet borders
 
 ## Components
 
-Motion is shared across components: fields and buttons transition background, border, and color in 180ms ease; toolbar and player buttons use 150ms ease; sewing-progress ticks and the knot move in 200ms (the knot uses ease-out on left); cover hover lifts use 200ms transform; search result FLIP transitions use 180ms. Loading skeletons pulse at 1.5s. Reduced-motion overrides collapse all animation and transition durations.
+Motion is shared across components: fields and buttons transition background, border, and color in 180ms ease; toolbar buttons use 150ms ease; sewing-progress ticks and the knot move in 200ms (the knot uses ease-out on left); cover hover lifts use 200ms transform; search result FLIP transitions use 180ms. Loading skeletons pulse at 1.5s. Reduced-motion overrides collapse all animation and transition durations.
 
 ### Buttons
 - **Shape:** 2px corners, 2px ink border, uppercase Archivo 600 labels at 0.08em tracking, min-height 2.5rem, padding 0.5rem 0.9375rem, gap 0.5rem. Small buttons: min-height 2rem, padding 0.375rem 0.625rem, 0.6875rem text. Large buttons: min-height 3rem, padding 0.75rem 1.25rem, 0.8125rem text.
@@ -302,11 +302,11 @@ The top bar is sticky at `top: 0` with z-40, 4rem tall, paper-50 fill, and a 2px
 - **Use:** It carries the chapter position in the chapter sheet header (compact, inside a 14rem column) and the resume action on the catalog resume card and novel progress sheet. It accepts reader-theme colors so it adapts inside the themed sheet. It exposes `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and an `aria-valuetext` that names chapters read.
 
 ### Chapter Reading Sheet
-- **Structure:** The reader page sets `--reader-bg`, `--reader-fg`, `--reader-muted`, `--reader-rule`, and `--reader-accent` from the selected theme. The 860px paper sheet holds a 2px ink border and `shadow-paper`: header with novel note, woodtype chapter numeral, chapter title, and compact sewing rail; the TTS audio player; the 68ch Literata body with display drop cap; and a footer with Previous/Top and a primary Next chapter button.
+- **Structure:** The reader page sets `--reader-bg`, `--reader-fg`, `--reader-muted`, `--reader-rule`, and `--reader-accent` from the selected theme. The 860px paper sheet holds a 2px ink border and `shadow-paper`: header with novel note, woodtype chapter numeral, chapter title, and compact sewing rail; the 68ch Literata body with display drop cap; and a footer with Previous/Top and a primary Next chapter button.
 - **Controls:** Reader buttons (`reader-btn`) use 2px reader-fg borders, transparent fill, uppercase Archivo labels, and invert to reader-fg fill with reader-bg text for the primary Next chapter action. The sticky toolbar uses 2rem-tall `toolbar-btn` controls with 1px paper-50/65 borders, transparent fills, and a paper-50 fill with ink text on hover. Focus outlines switch to paper-50 in the toolbar and reader accent inside the sheet.
 
 ### Reading Settings Dialog
-A native modal dialog (`min(720px, calc(100vw - 2rem))`, max height `calc(100dvh - 2rem)`) with a paper-50 sheet, 2px ink border, `shadow-float`, 2px ink header and footer dividers, and an ink 62% backdrop. It contains font-size and line-height sliders (14-28px, 1.2-2.4), a five-column theme swatch grid with an `Aa` Literata sample, a live preview block in the chosen theme, an infinite-reading checkbox, and narration controls for voice, autoplay, and playback speed (0.5x-2.0x). Footer actions are Reset (secondary) and Save & close (primary).
+A native modal dialog (`min(720px, calc(100vw - 2rem))`, max height `calc(100dvh - 2rem)`) with a paper-50 sheet, 2px ink border, `shadow-float`, 2px ink header and footer dividers, and an ink 62% backdrop. It contains font-size and line-height sliders (14-28px, 1.2-2.4), a five-column theme swatch grid with an `Aa` Literata sample, a live preview block in the chosen theme, and an infinite-reading checkbox. Footer actions are Reset (secondary) and Save & close (primary).
 
 ### BookCover
 A 2:3 cover frame with a 2px ink border and paper-200 fallback fill. When no image loads, a deterministic hash picks one of four tone sets: pine-600, vermilion-500, ink, or paper-50 with ink text. The fallback prints the stamped `Blackbook` label, display title at size-specific scales (from 0.875rem to 3.4rem extrabold with -0.03 to -0.04em tracking), a 2px rule, and a stamped uppercase author. Image covers fill the frame with object-cover and fall back on error. Catalog covers lift 2px upward on hover over 200ms.

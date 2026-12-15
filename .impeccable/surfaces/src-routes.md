@@ -13,7 +13,7 @@ Operate mode: the full Blackbook web app. This covers the shared shell, catalog 
 
 ## Audience, job, and constraints
 
-Long-form readers on desktop and mobile want to find a novel, resume or start reading, and stay in the text. Preserve all existing reader features and routes: search, novel metadata, progress saving, chapter navigation, themes, font size, line height, infinite reading, text-to-speech controls, autoplay, Google login and logout, and chapter upload. Use standard web controls and semantic HTML. Do not break SvelteKit data flow.
+Long-form readers on desktop and mobile want to find a novel, resume or start reading, and stay in the text. Preserve all existing reader features and routes: search, novel metadata, progress saving, chapter navigation, themes, font size, line height, infinite reading, Google login and logout, and chapter upload. Use standard web controls and semantic HTML. Do not break SvelteKit data flow.
 
 ## Direction contract
 

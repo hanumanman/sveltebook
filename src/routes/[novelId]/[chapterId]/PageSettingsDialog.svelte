@@ -1,9 +1,6 @@
 <script lang="ts">
   import { browser } from '$app/environment'
   import Button from '$lib/components/Button.svelte'
-  import VoiceSelector from '$lib/components/VoiceSelector.svelte'
-  import SpeechPlayer from '$lib/services/speechPlayer.svelte'
-  import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
   import { X } from 'lucide-svelte'
 
   import { type TTheme, pageSettings, themes } from './pageSettings.svelte'
@@ -16,15 +13,7 @@
 
   let { open, toggleDialogFn, previewText }: Props = $props()
 
-  const player = SpeechPlayer.getInstance()
-
   let dialogEl: HTMLDialogElement | undefined = $state()
-  let autoplay = $state(false)
-
-  $effect(() => {
-    if (!browser) return
-    autoplay = getLocalStorageItem('speechAutoplay', false, (value) => value === 'true')
-  })
 
   const themesArray = Object.entries(themes).map(([key, value]) => ({
     key: key as TTheme,
@@ -216,69 +205,6 @@
             </span>
           </span>
         </label>
-      </section>
-
-      <section
-        aria-labelledby="narration-settings-heading"
-        class="mt-6 border-t border-ink/20 pt-5"
-      >
-        <h3
-          id="narration-settings-heading"
-          class="font-display text-lg font-extrabold tracking-[-0.02em]"
-        >
-          Narration
-        </h3>
-
-        <div class="mt-3">
-          <p class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase">Voice</p>
-          <div class="mt-2">
-            <VoiceSelector />
-          </div>
-        </div>
-
-        <label class="mt-4 flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            bind:checked={autoplay}
-            onchange={(event) => {
-              setLocalStorageItem('speechAutoplay', event.currentTarget.checked, String)
-            }}
-            class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-vermilion-500"
-          />
-          <span>
-            <span class="block font-display text-base font-bold">Autoplay narration</span>
-            <span class="mt-0.5 block text-sm leading-relaxed text-ink-muted">
-              Start narration automatically when a chapter opens.
-            </span>
-          </span>
-        </label>
-
-        <div class="mt-4">
-          <div class="flex items-center justify-between gap-3">
-            <label
-              for="playback-speed"
-              class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
-            >
-              Playback speed
-            </label>
-            <output
-              for="playback-speed"
-              class="font-label text-xs font-semibold text-ink-muted tabular-nums"
-            >
-              {player.playbackRate.toFixed(1)}x
-            </output>
-          </div>
-          <input
-            id="playback-speed"
-            type="range"
-            class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
-            value={player.playbackRate}
-            oninput={(event) => player.setPlaybackRate(Number(event.currentTarget.value))}
-            min="0.5"
-            max="2.0"
-            step="0.1"
-          />
-        </div>
       </section>
     </div>
 

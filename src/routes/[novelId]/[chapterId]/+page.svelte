@@ -1,7 +1,6 @@
 <script lang="ts">
   import { preloadData } from '$app/navigation'
   import SewingProgress from '$lib/components/SewingProgress.svelte'
-  import AudioPlayer from '$lib/components/tts/AudioPlayer.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
   import {
     ArrowLeft,
@@ -333,12 +332,6 @@
           </div>
         </div>
       </header>
-
-      <AudioPlayer
-        text={chapter_content}
-        nextPageUrl={hasNextChapter ? `/${novel_id}/${nextChapter}` : undefined}
-        {theme}
-      />
 
       <div class="px-5 py-7 sm:px-10 sm:py-9">
         {#if pageSettings.infiniteReading && loadedChapters.length > 0}

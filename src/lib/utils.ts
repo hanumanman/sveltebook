@@ -22,59 +22,6 @@ export function plainContentToParagraphs(content: string): string[] {
   return content.split('\n\n').filter(Boolean)
 }
 
-const MAX_UTTERANCE_LENGTH = 220
-
-function splitLongSentence(sentence: string): string[] {
-  if (sentence.length <= MAX_UTTERANCE_LENGTH) return [sentence]
-
-  const pieces: string[] = []
-  let current = ''
-
-  for (const part of sentence.split(/(?<=[,;:])\s+/)) {
-    if (part.length > MAX_UTTERANCE_LENGTH) {
-      if (current) {
-        pieces.push(current)
-        current = ''
-      }
-
-      let chunk = ''
-      for (const word of part.split(/\s+/)) {
-        if (chunk && chunk.length + word.length + 1 > MAX_UTTERANCE_LENGTH) {
-          pieces.push(chunk)
-          chunk = word
-        } else {
-          chunk = chunk ? `${chunk} ${word}` : word
-        }
-      }
-      if (chunk) pieces.push(chunk)
-      continue
-    }
-
-    if (current && current.length + part.length + 1 > MAX_UTTERANCE_LENGTH) {
-      pieces.push(current)
-      current = part
-    } else {
-      current = current ? `${current} ${part}` : part
-    }
-  }
-
-  if (current) pieces.push(current)
-  return pieces
-}
-
-export function plainContentToSentences(content: string): string[] {
-  const paragraphs = content
-    .split(/\n+/)
-    .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim())
-    .filter(Boolean)
-
-  return paragraphs
-    .flatMap((paragraph) => paragraph.split(/(?<=[.!?…])\s+/))
-    .flatMap(splitLongSentence)
-    .map((sentence) => sentence.trim())
-    .filter(Boolean)
-}
-
 export function readingPercent(value: number, max: number): number {
   if (max <= 0) return 0
   return Math.min(100, Math.max(0, Math.round((value / max) * 100)))
