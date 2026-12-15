@@ -41,10 +41,16 @@ export function plainContentToSentences(content: string): string[] {
   return grouped
 }
 
+export function readingPercent(value: number, max: number): number {
+  if (max <= 0) return 0
+  return Math.min(100, Math.max(0, Math.round((value / max) * 100)))
+}
+
 export function scrollPage(pos: 'top' | 'bottom') {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({
     top: pos === 'top' ? 0 : document.body.scrollHeight,
-    behavior: 'smooth'
+    behavior: reduceMotion ? 'auto' : 'smooth'
   })
 }
 

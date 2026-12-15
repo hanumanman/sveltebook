@@ -11,13 +11,12 @@
 </script>
 
 <button
+  type="button"
   onclick={() => player.stop()}
   disabled={player.playbackState === 'stopped'}
-  class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300
-         {compact ? 'p-2' : 'p-2 sm:p-3'}
-         dark:border-gray-700
-         disabled:opacity-50 disabled:cursor-not-allowed"
-  aria-label="Stop"
+  class="player-btn {compact ? 'min-h-8 min-w-8 p-1.5' : ''}"
+  aria-label="Stop narration"
+  title="Stop narration"
 >
-  <Square size={compact ? 16 : 18} class="sm:w-5 sm:h-5" />
+  <Square size={compact ? 14 : 16} aria-hidden="true" />
 </button>

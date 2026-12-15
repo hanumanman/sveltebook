@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T22:00:00.000Z",
+  "title": "Design System: Blackbook",
+  "extensions": {
+    "colorMeta": {
+      "paper-50": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#f7f4ec",
+        "tonalRamp": [
+          "#0c0b08",
+          "#2a2925",
+          "#4f4d46",
+          "#74716a",
+          "#9b9891",
+          "#c0bdb6",
+          "#e0ded7",
+          "#f4f2eb"
+        ]
+      },
+      "paper-100": {
+        "role": "neutral",
+        "displayName": "Kraft Paper",
+        "canonical": "#ece9e0",
+        "tonalRamp": [
+          "#0c0b08",
+          "#2a2924",
+          "#4f4d46",
+          "#74716a",
+          "#9b9890",
+          "#c0beb5",
+          "#e0ded6",
+          "#f4f2ea"
+        ]
+      },
+      "paper-200": {
+        "role": "neutral",
+        "displayName": "Paper Edge",
+        "canonical": "#ddd8ca",
+        "tonalRamp": [
+          "#0c0b07",
+          "#2b2923",
+          "#504d44",
+          "#757168",
+          "#9c988e",
+          "#c1bdb3",
+          "#e1ded5",
+          "#f5f2e8"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "#181915",
+        "tonalRamp": [
+          "#0b0b09",
+          "#282926",
+          "#4c4e49",
+          "#71726d",
+          "#989994",
+          "#bdbeb9",
+          "#dddfda",
+          "#f1f2ed"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#393a34",
+        "tonalRamp": [
+          "#0b0b09",
+          "#292925",
+          "#4d4e47",
+          "#71726c",
+          "#989992",
+          "#bdbfb7",
+          "#dedfd8",
+          "#f1f3ec"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5d5c53",
+        "tonalRamp": [
+          "#0c0b08",
+          "#2a2924",
+          "#4e4d45",
+          "#737269",
+          "#9a998f",
+          "#bfbeb4",
+          "#dfded5",
+          "#f3f2e9"
+        ]
+      },
+      "vermilion-100": {
+        "role": "neutral",
+        "displayName": "Vermilion Wash",
+        "canonical": "#fbe5dd",
+        "tonalRamp": [
+          "#110907",
+          "#312622",
+          "#5a4942",
+          "#806d66",
+          "#a7938c",
+          "#ceb9b1",
+          "#ecd9d3",
+          "#ffede6"
+        ]
+      },
+      "vermilion-500": {
+        "role": "primary",
+        "displayName": "Series Vermilion",
+        "canonical": "#cf341e",
+        "tonalRamp": [
+          "#2a0000",
+          "#5a0000",
+          "#9c0000",
+          "#ca2f19",
+          "#f95d45",
+          "#ff856b",
+          "#ffb198",
+          "#ffc5ac"
+        ]
+      },
+      "vermilion-600": {
+        "role": "primary",
+        "displayName": "Series Vermilion Deep",
+        "canonical": "#ad2a17",
+        "tonalRamp": [
+          "#270000",
+          "#550000",
+          "#940600",
+          "#c13e2a",
+          "#ef6852",
+          "#ff8f77",
+          "#ffb8a2",
+          "#ffccb5"
+        ]
+      },
+      "vermilion-700": {
+        "role": "primary",
+        "displayName": "Series Vermilion Shade",
+        "canonical": "#872011",
+        "tonalRamp": [
+          "#230000",
+          "#4f0d04",
+          "#892314",
+          "#b54c3a",
+          "#e17460",
+          "#ff9984",
+          "#ffc0ad",
+          "#ffd4c0"
+        ]
+      },
+      "pine-100": {
+        "role": "secondary",
+        "displayName": "Pine Wash",
+        "canonical": "#dbe8e3",
+        "tonalRamp": [
+          "#080c0b",
+          "#242b28",
+          "#45504c",
+          "#697570",
+          "#8f9c97",
+          "#b4c1bc",
+          "#d6e1dd",
+          "#eaf5f0"
+        ]
+      },
+      "pine-500": {
+        "role": "secondary",
+        "displayName": "Deep Pine",
+        "canonical": "#184d45",
+        "tonalRamp": [
+          "#000f0c",
+          "#0e2f2a",
+          "#24574f",
+          "#4a7d74",
+          "#70a49a",
+          "#95cac0",
+          "#bce9e0",
+          "#cffdf4"
+        ]
+      },
+      "pine-600": {
+        "role": "secondary",
+        "displayName": "Pine Deep",
+        "canonical": "#123b35",
+        "tonalRamp": [
+          "#000f0c",
+          "#152e2a",
+          "#2e564f",
+          "#527b74",
+          "#79a29a",
+          "#9dc8c0",
+          "#c2e7e0",
+          "#d6fbf4"
+        ]
+      },
+      "pine-700": {
+        "role": "secondary",
+        "displayName": "Pine Shadow",
+        "canonical": "#0d2b27",
+        "tonalRamp": [
+          "#030e0c",
+          "#1a2d2a",
+          "#36544f",
+          "#5a7974",
+          "#80a09a",
+          "#a5c6c0",
+          "#c9e5e0",
+          "#dcf9f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Catalog hero, featured titles, cover titles, and chapter numerals."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings such as The shelf and Chapters."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sheet headings, card titles, dialog titles, and chapter titles."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Chapter prose in Literata at a 68ch measure."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, metadata, and secondary prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Stamped uppercase labels, nav, chips, and button text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-paper",
+        "value": "0 1px 0 rgba(24, 25, 21, 0.16), 0 18px 36px -28px rgba(24, 25, 21, 0.55)",
+        "purpose": "Lifted paper sheets, covers, resume card, forms, and the chapter sheet."
+      },
+      {
+        "name": "shadow-float",
+        "value": "0 2px 0 rgba(24, 25, 21, 0.14), 0 20px 45px -24px rgba(24, 25, 21, 0.5)",
+        "purpose": "Floating chapter list and reading settings dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-step",
+        "value": "180ms ease",
+        "purpose": "Fields and buttons change background, color, and border after state changes."
+      },
+      {
+        "name": "toolbar-step",
+        "value": "150ms ease",
+        "purpose": "Toolbar and player buttons respond to hover and state changes."
+      },
+      {
+        "name": "rail-step",
+        "value": "200ms ease-out",
+        "purpose": "Sewing-progress ticks change state and the current knot moves between chapters."
+      },
+      {
+        "name": "cover-lift",
+        "value": "200ms transform",
+        "purpose": "Cover frames lift 2px on hover."
+      },
+      {
+        "name": "flip-step",
+        "value": "180ms",
+        "purpose": "Catalog search results reorder with a FLIP transition."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Prefers-reduced-motion collapses animation and transition durations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Series vermilion action button with 2px ink rule, 180ms state transitions, and uppercase Archivo label.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">Resume chapter <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.9375rem; border: 2px solid var(--color-ink, #181915); border-radius: 2px; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; text-align: center; text-transform: uppercase; cursor: pointer; user-select: none; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; } .ds-btn-primary { background-color: var(--color-vermilion-500, #cf341e); color: var(--color-paper-50, #f7f4ec); } .ds-btn-primary:hover:not(:disabled) { background-color: var(--color-vermilion-600, #ad2a17); } .ds-btn-primary:active:not(:disabled) { background-color: var(--color-vermilion-700, #872011); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-ink, #181915); outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper-fill secondary action with ink rule and label.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\" type=\"button\">Start from chapter 1</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.9375rem; border: 2px solid var(--color-ink, #181915); border-radius: 2px; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; text-align: center; text-transform: uppercase; cursor: pointer; user-select: none; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; } .ds-btn-secondary { background-color: var(--color-paper-50, #f7f4ec); color: var(--color-ink, #181915); } .ds-btn-secondary:hover:not(:disabled) { background-color: var(--color-paper-200, #ddd8ca); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-ink, #181915); outline-offset: 3px; } .ds-btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Borderless quiet action used for the header logout control.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\" type=\"button\">Log out</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.5rem 0.9375rem; border: 2px solid transparent; border-radius: 2px; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; text-align: center; text-transform: uppercase; cursor: pointer; user-select: none; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; } .ds-btn-ghost { background-color: transparent; color: var(--color-ink, #181915); } .ds-btn-ghost:hover:not(:disabled) { background-color: var(--color-paper-200, #ddd8ca); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-ink, #181915); outline-offset: 3px; } .ds-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Paper-50 input with 2px ink rule, pine focus outline, and stamped uppercase label.",
+      "html": "<label class=\"ds-label\" for=\"ds-search\">Search the shelf</label><input id=\"ds-search\" class=\"ds-field\" type=\"search\" placeholder=\"Title or author\" autocomplete=\"off\" />",
+      "css": ".ds-label { display: block; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; line-height: 1.25; text-transform: uppercase; color: var(--color-paper-50, #f7f4ec); margin-bottom: 0.5rem; } .ds-field { width: 100%; min-height: 2.75rem; border: 2px solid var(--color-ink, #181915); border-radius: 2px; background-color: var(--color-paper-50, #f7f4ec); padding: 0.625rem 0.875rem; color: var(--color-ink, #181915); font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.4; transition: background-color 180ms ease, border-color 180ms ease; } .ds-field::placeholder { color: var(--color-ink-muted, #5d5c53); } .ds-field:hover { background-color: #fbf9f3; } .ds-field:focus { background-color: #fffdf8; border-color: var(--color-pine-500, #184d45); outline: 2px solid var(--color-pine-500, #184d45); outline-offset: 1px; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Sticky paper top bar with vermilion wordmark tile, stamped nav links, and small primary sign-in.",
+      "html": "<header class=\"ds-topbar\"><div class=\"ds-topbar-inner\"><a class=\"ds-brand\" href=\"/\"><span class=\"ds-mark\" aria-hidden=\"true\">B</span><span class=\"ds-wordmark\">Blackbook</span></a><nav class=\"ds-nav\" aria-label=\"Primary\"><a class=\"ds-navlink ds-navlink-current\" href=\"/\" aria-current=\"page\">Catalog</a><a class=\"ds-navlink\" href=\"/upload\">Upload</a><a class=\"ds-signin\" href=\"/login/google\">Sign in</a></nav></div></header>",
+      "css": ".ds-topbar { position: sticky; top: 0; z-index: 40; border-bottom: 2px solid var(--color-ink, #181915); background-color: var(--color-paper-50, #f7f4ec); } .ds-topbar-inner { max-width: 80rem; height: 4rem; margin: 0 auto; padding: 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .ds-brand { display: inline-flex; align-items: center; gap: 0.625rem; text-decoration: none; color: inherit; } .ds-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border: 2px solid var(--color-ink, #181915); background-color: var(--color-vermilion-500, #cf341e); color: var(--color-paper-50, #f7f4ec); font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 1.125rem; font-weight: 800; line-height: 1; transition: background-color 180ms ease; } .ds-brand:hover .ds-mark { background-color: var(--color-vermilion-600, #ad2a17); } .ds-wordmark { font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; } .ds-nav { display: flex; align-items: center; gap: 0.5rem; } .ds-navlink { padding: 0.5rem; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--color-ink, #181915); transition: color 180ms ease; } .ds-navlink:hover { color: var(--color-vermilion-600, #ad2a17); } .ds-navlink-current { color: var(--color-vermilion-600, #ad2a17); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } .ds-signin { display: inline-flex; align-items: center; min-height: 2rem; padding: 0.375rem 0.625rem; border: 2px solid var(--color-ink, #181915); border-radius: 2px; background-color: var(--color-vermilion-500, #cf341e); color: var(--color-paper-50, #f7f4ec); font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.2; text-transform: uppercase; text-decoration: none; } .ds-signin:hover { background-color: var(--color-vermilion-600, #ad2a17); } .ds-signin:focus-visible, .ds-navlink:focus-visible { outline: 2px solid var(--color-ink, #181915); outline-offset: 3px; }"
+    },
+    {
+      "name": "Genre Chip",
+      "kind": "chip",
+      "refersTo": "genre-chip",
+      "description": "Square ink-bordered uppercase genre label with Archivo 600 tracking.",
+      "html": "<span class=\"ds-chip\">Fantasy</span> <span class=\"ds-chip\">Adventure</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; border: 1px solid var(--color-ink, #181915); border-radius: 0; padding: 0.125rem 0.5rem; background-color: transparent; color: var(--color-ink, #181915); font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; }"
+    },
+    {
+      "name": "Paper Sheet",
+      "kind": "card",
+      "refersTo": "paper-sheet",
+      "description": "Raised paper-50 sheet with 2px ink border, 2px corners, and shadow-paper lift.",
+      "html": "<article class=\"ds-sheet\"><p class=\"ds-sheet-meta\">Chapter 4 · 62% read</p><h3 class=\"ds-sheet-title\">Continue reading</h3><p class=\"ds-sheet-copy\">The lantern room kept its own weather, and the tide wrote a new chapter on the glass each night.</p></article>",
+      "css": ".ds-sheet { border: 2px solid var(--color-ink, #181915); border-radius: 2px; background-color: var(--color-paper-50, #f7f4ec); color: var(--color-ink, #181915); padding: 1.25rem; box-shadow: var(--shadow-paper, 0 1px 0 rgba(24, 25, 21, 0.16), 0 18px 36px -28px rgba(24, 25, 21, 0.55)); } .ds-sheet-meta { margin: 0; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-muted, #5d5c53); } .ds-sheet-title { margin: 0.75rem 0 0; font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; } .ds-sheet-copy { margin: 0.5rem 0 0; max-width: 62ch; font-family: var(--font-reading, 'Literata', Georgia, serif); font-size: 1rem; line-height: 1.625; color: var(--color-ink-soft, #393a34); }"
+    },
+    {
+      "name": "Sewing Progress Rail",
+      "kind": "custom",
+      "refersTo": "sewn-rail",
+      "description": "Signature sewn-spine progress rail with red thread, ink read stitches, open unread stitches, and a vermilion knot.",
+      "html": "<div class=\"ds-rail\" role=\"progressbar\" aria-label=\"Reading progress\" aria-valuemin=\"0\" aria-valuemax=\"6\" aria-valuenow=\"2\" aria-valuetext=\"2 of 6 chapters read\"><div class=\"ds-rail-track\"><div class=\"ds-thread\"></div><span class=\"ds-tick ds-tick-read\" style=\"left: 0%\"></span><span class=\"ds-tick ds-tick-read\" style=\"left: 20%\"></span><span class=\"ds-tick ds-tick-read\" style=\"left: 40%\"></span><span class=\"ds-tick\" style=\"left: 60%\"></span><span class=\"ds-tick\" style=\"left: 80%\"></span><span class=\"ds-tick\" style=\"left: 100%\"></span><span class=\"ds-knot\" style=\"left: 40%\"></span></div></div>",
+      "css": ".ds-rail { position: relative; width: 100%; height: 2.25rem; } .ds-rail-track { position: absolute; inset: 0 0.5rem; } .ds-thread { position: absolute; left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%); background-color: var(--color-vermilion-500, #cf341e); } .ds-tick { position: absolute; top: 50%; width: 2px; height: 8px; transform: translate(-50%, -50%); border: 1px solid color-mix(in srgb, var(--color-ink, #181915) 36%, transparent); background-color: var(--color-paper-50, #f7f4ec); transition: background-color 200ms, border-color 200ms; } .ds-tick-read { border: 0; background-color: var(--color-ink, #181915); } .ds-knot { position: absolute; top: 50%; z-index: 1; width: 12px; height: 12px; border: 2px solid var(--color-ink, #181915); background-color: var(--color-vermilion-500, #cf341e); transform: translate(-50%, -50%) rotate(45deg); transition: left 200ms ease-out; }"
+    },
+    {
+      "name": "Reading Toolbar",
+      "kind": "nav",
+      "refersTo": "reading-toolbar",
+      "description": "Sticky vermilion chapter band under the top bar with back, previous/next, contents, and display controls.",
+      "html": "<div class=\"ds-toolbar\"><div class=\"ds-toolbar-inner\"><a class=\"ds-tool-btn\" href=\"#\" aria-label=\"Back to novel\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg><span>Novel</span></a><div class=\"ds-toolbar-folio\"><span class=\"ds-folio-label\">Chapter 4</span><span class=\"ds-folio-title\">The Lantern Room</span></div><div class=\"ds-toolbar-actions\"><a class=\"ds-tool-btn\" href=\"#\" aria-label=\"Previous chapter\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg></a><a class=\"ds-tool-btn\" href=\"#\" aria-label=\"Next chapter\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a><button class=\"ds-tool-btn\" type=\"button\">Contents</button><button class=\"ds-tool-btn\" type=\"button\">Display</button></div></div></div>",
+      "css": ".ds-toolbar { position: sticky; top: 4rem; z-index: 30; border-bottom: 2px solid var(--color-ink, #181915); background-color: var(--color-vermilion-500, #cf341e); color: var(--color-paper-50, #f7f4ec); } .ds-toolbar-inner { max-width: 64rem; height: 3rem; margin: 0 auto; padding: 0 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; } .ds-toolbar-folio { min-width: 0; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; } .ds-folio-label { flex-shrink: 0; font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; } .ds-folio-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-reading, 'Literata', Georgia, serif); font-size: 0.875rem; } .ds-toolbar-actions { display: flex; align-items: center; gap: 0.375rem; } .ds-tool-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: 2rem; min-width: 2rem; padding: 0 0.5rem; border: 1px solid color-mix(in srgb, var(--color-paper-50, #f7f4ec) 65%, transparent); border-radius: 2px; background-color: transparent; color: var(--color-paper-50, #f7f4ec); font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-tool-btn:hover { background-color: var(--color-paper-50, #f7f4ec); color: var(--color-ink, #181915); } .ds-tool-btn:focus-visible { outline: 2px solid var(--color-paper-50, #f7f4ec); outline-offset: 2px; }"
+    },
+    {
+      "name": "Reader Sheet",
+      "kind": "custom",
+      "refersTo": "reading-sheet",
+      "description": "Themed chapter sheet with woodtype chapter numeral, stamped notes, 68ch Literata prose, and drop cap.",
+      "html": "<article class=\"ds-reader-sheet\"><header class=\"ds-reader-head\"><div class=\"ds-reader-head-inner\"><div><p class=\"ds-reader-note\">The Salt Archive</p><div class=\"ds-reader-title-row\"><span class=\"ds-chapter-num\" aria-hidden=\"true\">4</span><div><p class=\"ds-reader-note\">Chapter 4</p><h1 class=\"ds-reader-title\">The Lantern Room</h1></div></div></div></div></header><div class=\"ds-reader-body\"><p>The lantern room kept its own weather, and the tide wrote a new chapter on the glass each night. <strong>Mira</strong> counted the beams until the harbor answered.</p><p>By morning the salt had drawn a map across the floorboards.</p></div></article>",
+      "css": ".ds-reader-sheet { max-width: 860px; margin: 0 auto; border: 2px solid var(--color-ink, #181915); border-radius: 2px; background-color: var(--reader-bg, #f6f1e6); color: var(--reader-fg, #1b1c18); box-shadow: var(--shadow-paper, 0 1px 0 rgba(24, 25, 21, 0.16), 0 18px 36px -28px rgba(24, 25, 21, 0.55)); } .ds-reader-head { border-bottom: 1px solid var(--reader-rule, #d6ccb9); padding: 1.5rem 1.25rem 1.25rem; } .ds-reader-head-inner { max-width: 68ch; margin: 0 auto; } .ds-reader-note { margin: 0; color: var(--reader-muted, #5f594d); font-family: var(--font-label, 'Archivo', ui-sans-serif, system-ui, sans-serif); font-size: 0.71875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; } .ds-reader-title-row { display: flex; align-items: flex-end; gap: 1rem; margin-top: 0.5rem; } .ds-chapter-num { font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 3.75rem; font-weight: 800; letter-spacing: -0.04em; line-height: 0.78; } .ds-reader-title { margin: 0.25rem 0 0; font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; } .ds-reader-body { max-width: 68ch; margin: 0 auto; padding: 1.75rem 1.25rem 2.25rem; font-family: var(--font-reading, 'Literata', Georgia, serif); font-size: 18px; font-weight: 400; line-height: 1.65; letter-spacing: 0.003em; overflow-wrap: anywhere; } .ds-reader-body p { margin: 0 0 1.35em; } .ds-reader-body p:last-child { margin-bottom: 0; } .ds-reader-body p:first-of-type::first-letter { float: left; padding-right: 0.1em; color: var(--reader-accent, #b8321d); font-family: var(--font-display, 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif); font-size: 3.05em; font-weight: 800; line-height: 0.78; } .ds-reader-body :focus-visible { outline: 2px solid var(--reader-accent, #b8321d); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Serialized Chapbook Reading Desk",
+    "overview": "Blackbook presents serialized fiction as a printed chapbook desk. Cool gray-kraft paper stock carries ink-black type. Full-strength series vermilion marks every route band, primary action, and progress knot. Deep pine supplies secondary structure and focus states. The system rejects dark dashboard panels and soft cream bookshop nostalgia. It also rejects glass, control blur, pill buttons, and rounded cards.\n\nThe reading surface is the center of the world. Each route leads back to the text with a short path: a direct search on the catalog, a sewn-spine progress rail with a resume action on the novel page, and a sticky chapter toolbar on the reader. Display titles and numerals use Bricolage Grotesque. Long-form text uses Literata at a 68-character measure. Labels use Archivo in stamped uppercase tracking. Borders are heavy ink rules at 2px, corners are square at 2px, and paper sheets lift with a soft long shadow.\n\nMotion is restrained and state-driven. Controls step in 180ms. Toolbar and player controls step in 150ms. Progress ticks and cover lifts step in 200ms. The build includes no entrance choreography. A global reduced-motion rule collapses animation and transition durations to 0.01ms.",
+    "keyCharacteristics": [
+      "Cool gray-kraft paper field, ink text, full-strength vermilion series bands, and deep pine secondary structure.",
+      "Bricolage Grotesque display titles and numerals, Literata reading text, and Archivo uppercase labels.",
+      "2px ink borders, 2px corners, paper sheets with soft long shadows, and no glass or blur.",
+      "Sewn-spine progress rail with read ink stitches, a vermilion current-chapter knot, and open unread stitches.",
+      "Search, resume, and next-chapter controls lead before decoration."
+    ],
+    "rules": [
+      {
+        "name": "The Series Red Rule",
+        "body": "Vermilion marks series bands, primary actions, progress knots, and search hits. Keep it out of long-form body text and broad content fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Paper Rule",
+        "body": "Text and rules are ink on paper stock. Pine marks secondary structure and field focus only, never a competing primary accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Glass Rule",
+        "body": "Do not add glass panels, backdrop blur, or translucent overlays. Use solid paper sheets and ink rules. Translucent `color-mix` appears only for borders, hover washes, and the dialog scrim.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Founts Rule",
+        "body": "Bricolage Grotesque sets titles, covers, and numerals. Literata sets prose and reading text. Archivo sets uppercase labels and controls. Do not set long prose in Bricolage or labels in Literata.",
+        "section": "typography"
+      },
+      {
+        "name": "The 68-Character Rule",
+        "body": "Reader prose stays at 68ch maximum with 18px and 1.65 line-height by default. Keep summary prose near 55-65ch.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stamped Label Rule",
+        "body": "Labels, nav, chips, and buttons use Archivo 600 uppercase with 0.08em to 0.14em tracking. Do not use sentence-case micro-labels beside uppercase action labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Band-and-Sheet Rule",
+        "body": "Every route opens with a vermilion series band under the paper top bar. Content lives on paper sheets over the kraft field.",
+        "section": "layout"
+      },
+      {
+        "name": "The Desk-Width Rule",
+        "body": "Catalog and novel pages use the 80rem desk, the reader uses 64rem around an 860px sheet, and upload uses 48rem. Do not widen the reader text beyond 68ch.",
+        "section": "layout"
+      },
+      {
+        "name": "The Paper Lift Rule",
+        "body": "Sheets rise with `shadow-paper`; dialogs rise with `shadow-float`. Controls stay flat with no shadow. Do not use hard-offset block shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Blur Rule",
+        "body": "Do not blur controls or panels. Use solid fills, 2px ink borders, and paper shadows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two-Pixel Corner Rule",
+        "body": "Every control, field, sheet, dialog, and button uses 2px corners. Chips and search hits stay square at 0-1px. Do not use pill shapes on controls.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Two-Weight Border Rule",
+        "body": "Structural borders are 2px ink; inner dividers are 1px ink at 15-50% opacity or the reader rule. Do not add heavier or decorative borders.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep the paper-50 top bar at 4rem with a 2px ink bottom border and a full-strength vermilion series band beneath it on every route.",
+      "Do set display titles and numerals in Bricolage Grotesque 800 with -0.02em to -0.04em tracking.",
+      "Do set chapter prose in Literata at 68ch maximum with 18px and 1.65 line-height by default.",
+      "Do use 2px ink borders and 2px corners on controls, fields, sheets, and dialogs.",
+      "Do give paper sheets `shadow-paper` and dialogs `shadow-float`; keep buttons, fields, and chips shadowless.",
+      "Do use Archivo 600 uppercase labels at 0.08em to 0.14em tracking for labels, chips, nav, and buttons.",
+      "Do use the sewn-spine rail for progress on the catalog resume card, novel page, and chapter header.",
+      "Do make search, resume, and next-chapter actions first in the reading path.",
+      "Do keep focus-visible outlines at 2px and respect the global reduced-motion rule."
+    ],
+    "donts": [
+      "Don't use pill-shaped buttons, chips, or inputs, or radii larger than 2px on controls.",
+      "Don't use glass panels, backdrop blur, or blurred controls; keep paper sheets solid.",
+      "Don't use hard-offset block shadows or shadows on controls.",
+      "Don't introduce a third accent. Pine stays secondary structure and field focus; vermilion carries series and action.",
+      "Don't set long-form prose in Bricolage Grotesque or stamped labels in Literata.",
+      "Don't override the reader theme custom properties with fixed global colors inside the chapter sheet.",
+      "Don't add entrance choreography; keep motion as state transitions only."
+    ]
+  }
+}

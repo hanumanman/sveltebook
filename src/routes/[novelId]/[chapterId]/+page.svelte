@@ -1,11 +1,17 @@
 <script lang="ts">
-  import { enhance } from '$app/forms'
   import { preloadData } from '$app/navigation'
-  import Button from '$lib/components/Button.svelte'
-  import LinkButton from '$lib/components/LinkButton.svelte'
+  import SewingProgress from '$lib/components/SewingProgress.svelte'
   import AudioPlayer from '$lib/components/tts/AudioPlayer.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
-  import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, List, Settings } from 'lucide-svelte'
+  import {
+    ArrowLeft,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    ChevronsDown,
+    List,
+    SlidersHorizontal
+  } from 'lucide-svelte'
 
   import type { PageProps } from './$types'
   import ChapterListDialog from './ChapterListDialog.svelte'
@@ -14,24 +20,29 @@
 
   let { data }: PageProps = $props()
   const { chapter_content, chapter_name, chapter_number, novel_id } = $derived(data.chapter)
+  const novelName = $derived(data.novel?.novel_name ?? 'Novel')
   const last_chapter_number = $derived(data.progress?.last_chapter_number)
   const prevChapter = $derived(chapter_number - 1)
   const nextChapter = $derived(chapter_number + 1)
   const paragraphs = $derived(plainContentToParagraphs(chapter_content))
+  const previewText = $derived(paragraphs[0] ?? chapter_content.slice(0, 220))
+  const theme = $derived(themes[pageSettings.theme] ?? themes.default)
 
   const hasNextChapter = $derived(chapter_number < data.chapter_count)
   const hasPrevChapter = $derived(prevChapter > 0)
 
-  // Reference to the form element
-  let progressForm: HTMLFormElement
+  function saveProgress(
+    progressChapterNumber = chapter_number,
+    progressChapterName = chapter_name
+  ) {
+    const formData = new FormData()
+    formData.set('lastChapterNumber', String(last_chapter_number ?? 0))
+    formData.set('chapterName', progressChapterName)
+    formData.set('chapterNumber', String(progressChapterNumber))
 
-  function saveProgress() {
-    if (progressForm) {
-      const formData = new FormData(progressForm)
-      const url = progressForm.action
-
-      fetch(url, { method: 'POST', body: formData })
-    }
+    fetch(`/${novel_id}/${chapter_number}?/progress`, { method: 'POST', body: formData }).catch(
+      (error) => console.error('Failed to save reading progress:', error)
+    )
   }
 
   $effect(() => {
@@ -57,6 +68,7 @@
     Array<{ number: number; name: string; content: string; novelId: number }>
   >([])
   let isLoadingNext = $state(false)
+  let loadNextError = $state<string | null>(null)
   let currentMaxChapter = $state(0)
   let chaptersMetadata: ChapterMetadata[] = []
 
@@ -76,47 +88,62 @@
       }
     ]
     currentMaxChapter = chapter_number
+    loadNextError = null
   })
+
+  async function fetchChaptersMetadata() {
+    if (chaptersMetadata.length > 0) return
+    const response = await fetch(`/api/novel/${novel_id}/chapters`)
+    if (!response.ok) throw new Error('Failed to load chapter metadata')
+    chaptersMetadata = await response.json()
+  }
 
   // Prefetch chapters metadata once
   $effect(() => {
     if (pageSettings.infiniteReading && chaptersMetadata.length === 0) {
-      fetch(`/api/novel/${novel_id}/chapters`)
-        .then((res) => res.json())
-        .then((chapters) => {
-          chaptersMetadata = chapters
-        })
-        .catch((err) => console.error('Failed to prefetch chapters metadata:', err))
+      fetchChaptersMetadata().catch((error) =>
+        console.error('Failed to prefetch chapters metadata:', error)
+      )
     }
   })
 
   function findChapterMetadata(chapterNumber: number): ChapterMetadata | undefined {
-    return chaptersMetadata.find((ch) => ch.chapter_number === chapterNumber)
+    return chaptersMetadata.find((chapter) => chapter.chapter_number === chapterNumber)
   }
 
   function parseChapterContentFromHTML(html: string): string {
     const parser = new DOMParser()
     const doc = parser.parseFromString(html, 'text/html')
-    const articleElement = doc.querySelector('article')
+    const articleElement = doc.querySelector('article.reader-body') ?? doc.querySelector('article')
     const paragraphs = articleElement?.querySelectorAll('p')
     return Array.from(paragraphs || [])
-      .map((p) => p.textContent)
+      .map((paragraph) => paragraph.textContent)
       .join('\n\n')
   }
 
   function updateChapterNavigation(chapterNumber: number, chapterName: string): void {
     const newUrl = `/${novel_id}/${chapterNumber}`
     window.history.pushState({ chapterNumber }, '', newUrl)
-    document.title = `Chapter ${chapterNumber}: ${chapterName}`
+    document.title = `Chapter ${chapterNumber}: ${chapterName} · Blackbook`
   }
 
   async function loadNextChapter(nextChapterNumber: number): Promise<void> {
+    await fetchChaptersMetadata()
     const nextChapterData = findChapterMetadata(nextChapterNumber)
-    if (!nextChapterData) return
+    if (!nextChapterData) {
+      throw new Error(`Chapter ${nextChapterNumber} metadata is not available`)
+    }
 
     const chapterResponse = await fetch(`/${novel_id}/${nextChapterNumber}`)
+    if (!chapterResponse.ok) {
+      throw new Error(`Failed to fetch chapter ${nextChapterNumber}`)
+    }
+
     const html = await chapterResponse.text()
     const content = parseChapterContentFromHTML(html)
+    if (!content) {
+      throw new Error(`Chapter ${nextChapterNumber} has no readable content`)
+    }
 
     loadedChapters = [
       ...loadedChapters,
@@ -130,7 +157,23 @@
 
     currentMaxChapter = nextChapterNumber
     updateChapterNavigation(nextChapterNumber, nextChapterData.chapter_name)
-    saveProgress()
+    saveProgress(nextChapterNumber, nextChapterData.chapter_name)
+  }
+
+  async function loadNextFromButton() {
+    if (isLoadingNext || currentMaxChapter >= data.chapter_count) return
+    isLoadingNext = true
+    loadNextError = null
+    const nextChapterNumber = currentMaxChapter + 1
+
+    try {
+      await loadNextChapter(nextChapterNumber)
+    } catch (error) {
+      console.error('Failed to load next chapter:', error)
+      loadNextError = `Could not load chapter ${nextChapterNumber}. Try again.`
+    } finally {
+      isLoadingNext = false
+    }
   }
 
   // Infinite scroll handler
@@ -144,16 +187,7 @@
     const threshold = 4000
 
     if (scrollPosition >= documentHeight - threshold) {
-      isLoadingNext = true
-      const nextChapterNumber = currentMaxChapter + 1
-
-      try {
-        await loadNextChapter(nextChapterNumber)
-      } catch (error) {
-        console.error('Failed to load next chapter:', error)
-      } finally {
-        isLoadingNext = false
-      }
+      await loadNextFromButton()
     }
   }
 
@@ -167,11 +201,11 @@
 </script>
 
 <svelte:head>
-  <title>{`Chapter ${chapter_number}: ${chapter_name}`}</title>
-  <meta name="description" content={`Chapter ${chapter_number}: ${chapter_name}`} />
+  <title>{`Chapter ${chapter_number}: ${chapter_name} · Blackbook`}</title>
+  <meta name="description" content={`Chapter ${chapter_number}: ${chapter_name} · ${novelName}`} />
 </svelte:head>
 
-<PageSettingsDialog open={openSettingsDialog} toggleDialogFn={toggleSettingsDialog} />
+<PageSettingsDialog open={openSettingsDialog} toggleDialogFn={toggleSettingsDialog} {previewText} />
 <ChapterListDialog
   open={openChapterListDialog}
   toggleDialogFn={toggleChapterListDialog}
@@ -180,174 +214,273 @@
 />
 
 <div
-  class="mx-auto flex w-full max-w-lg flex-col justify-between p-2 sm:p-4"
-  style="background-color: {themes[pageSettings.theme].background}; color: {themes[
-    pageSettings.theme
-  ].color};"
+  class="reader-page min-h-screen bg-paper-100 pb-12"
+  style="--reader-bg: {theme.background}; --reader-fg: {theme.color}; --reader-muted: {theme.muted}; --reader-rule: {theme.rule}; --reader-accent: {theme.accent};"
 >
-  <!-- Back to Novel Link -->
-  <a
-    href="/{novel_id}"
-    class="mb-4 sm:mb-6 inline-flex items-center text-sm sm:text-base text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
-  >
-    <ChevronLeft size={18} class="sm:w-5 sm:h-5" />
-    <span>Back to Novel</span>
-  </a>
-
-  <!-- Chapter Title -->
-  <div class="mb-4 sm:mb-6 gap-4 border-b border-gray-500 pb-4 sm:pb-6">
-    <div>
-      <h1 class="pb-2 sm:pb-3 text-base sm:text-xl text-gray-600 dark:text-gray-400">
-        Chapter {chapter_number}
-      </h1>
-      <h2 class="mb-1 text-xl sm:text-2xl md:text-3xl font-bold leading-tight">{chapter_name}</h2>
-    </div>
-
-    <!-- Page Controls -->
-    <div class="flex flex-wrap justify-end gap-1.5 sm:gap-2 pt-3">
-      <button
-        onclick={toggleChapterListDialog}
-        class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300 p-2 sm:p-3 dark:border-gray-700"
-        title="Chapter List"
+  <div class="sticky top-16 z-30 border-b-2 border-ink bg-vermilion-500 text-paper-50">
+    <div class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
+      <a
+        href={`/${novel_id}`}
+        class="toolbar-btn border-transparent px-1.5"
+        aria-label="Back to novel"
+        title="Back to novel"
       >
-        <List size={18} class="sm:w-5 sm:h-5" />
-      </button>
+        <ArrowLeft size={17} aria-hidden="true" />
+        <span class="hidden sm:inline">Novel</span>
+      </a>
 
-      <button
-        onclick={toggleSettingsDialog}
-        class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300 p-2 sm:p-3 dark:border-gray-700"
-        title="Open Settings Dialog"
-      >
-        <Settings size={18} class="sm:w-5 sm:h-5" />
-      </button>
-      <button
-        onclick={() => scrollPage('bottom')}
-        class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300 p-2 sm:p-3 dark:border-gray-700"
-        title="Scroll to Bottom"
-      >
-        <ChevronDown size={18} class="sm:w-5 sm:h-5" />
-      </button>
+      <div class="hidden min-w-0 flex-1 items-baseline justify-center gap-2 md:flex">
+        <span class="label-caps shrink-0 text-paper-50">Chapter {chapter_number}</span>
+        <span class="truncate font-reading text-sm text-paper-50">{chapter_name}</span>
+      </div>
 
-      {#if hasPrevChapter}
-        <a
-          href="/{novel_id}/{prevChapter}"
-          class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300 p-2 sm:p-3 dark:border-gray-700"
-          title="Previous Chapter"
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        {#if hasPrevChapter}
+          <a
+            href={`/${novel_id}/${prevChapter}`}
+            class="toolbar-btn border-transparent px-1.5"
+            aria-label="Previous chapter"
+            title="Previous chapter"
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </a>
+        {/if}
+        {#if hasNextChapter}
+          <a
+            href={`/${novel_id}/${nextChapter}`}
+            class="toolbar-btn border-transparent px-1.5"
+            aria-label="Next chapter"
+            title="Next chapter"
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </a>
+        {/if}
+        <button
+          type="button"
+          onclick={() => scrollPage('bottom')}
+          class="toolbar-btn border-transparent px-1.5"
+          aria-label="Scroll to chapter end"
+          title="Scroll to chapter end"
         >
-          <ChevronLeft size={18} class="sm:w-5 sm:h-5" />
-        </a>
-      {/if}
-
-      {#if hasNextChapter}
-        <a
-          href="/{novel_id}/{nextChapter}"
-          class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300 p-2 sm:p-3 dark:border-gray-700"
-          title="Next Chapter"
+          <ChevronsDown size={17} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onclick={toggleChapterListDialog}
+          class="toolbar-btn gap-1.5"
+          aria-label="Open table of contents"
+          title="Table of contents"
         >
-          <ChevronRight size={18} class="sm:w-5 sm:h-5" />
-        </a>
-      {/if}
+          <List size={16} aria-hidden="true" />
+          <span class="hidden sm:inline">Contents</span>
+        </button>
+        <button
+          type="button"
+          onclick={toggleSettingsDialog}
+          class="toolbar-btn gap-1.5"
+          aria-label="Open reading settings"
+          title="Reading settings"
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          <span class="hidden sm:inline">Display</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Audio Player -->
-  <AudioPlayer
-    text={chapter_content}
-    nextPageUrl={hasNextChapter ? `/${novel_id}/${nextChapter}` : undefined}
-    themeName={pageSettings.theme}
-    {themes}
-  />
+  <div class="mx-auto max-w-5xl px-3 pt-5 sm:px-6 sm:pt-8">
+    <div class="reader-sheet mx-auto max-w-[860px] border-2 border-ink shadow-paper">
+      <header
+        class="border-b px-5 pt-6 pb-5 sm:px-10 sm:pt-9 sm:pb-7"
+        style="border-color: var(--reader-rule);"
+      >
+        <div
+          class="mx-auto flex max-w-[68ch] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <div class="min-w-0">
+            <p class="reader-note">{novelName}</p>
+            <div class="mt-2 flex items-end gap-4">
+              <span
+                aria-hidden="true"
+                class="font-display text-6xl leading-[0.78] font-extrabold tracking-[-0.04em] sm:text-7xl"
+              >
+                {chapter_number}
+              </span>
+              <div class="min-w-0 pb-0.5">
+                <p class="reader-note">Chapter {chapter_number}</p>
+                <h1
+                  class="mt-1 font-display text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl"
+                >
+                  {chapter_name}
+                </h1>
+              </div>
+            </div>
+          </div>
 
-  <!-- Chapter Content -->
-  {#if pageSettings.infiniteReading && loadedChapters.length > 0}
-    <!-- Render all loaded chapters -->
-    {#each loadedChapters as chap, idx (chap.number)}
-      {#if idx > 0}
-        <!-- Chapter separator for subsequent chapters -->
-        <div class="my-8 border-t-2 border-gray-500 pt-6">
-          <h2 class="text-base sm:text-xl text-gray-600 dark:text-gray-400 mb-2">
-            Chapter {chap.number}
-          </h2>
-          <h3 class="text-xl sm:text-2xl md:text-3xl font-bold leading-tight mb-4">{chap.name}</h3>
+          <div class="w-full shrink-0 sm:w-56">
+            <SewingProgress
+              value={chapter_number}
+              max={data.chapter_count}
+              compact={true}
+              fg={theme.color}
+              bg={theme.background}
+              accent={theme.accent}
+              label={`Chapter ${chapter_number} of ${data.chapter_count}`}
+            />
+            <p class="reader-note mt-1 text-right tabular-nums">
+              {chapter_number} / {data.chapter_count}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <AudioPlayer
+        text={chapter_content}
+        nextPageUrl={hasNextChapter ? `/${novel_id}/${nextChapter}` : undefined}
+        {theme}
+      />
+
+      <div class="px-5 py-7 sm:px-10 sm:py-9">
+        {#if pageSettings.infiniteReading && loadedChapters.length > 0}
+          {#each loadedChapters as loadedChapter, index (loadedChapter.number)}
+            {#if index > 0}
+              <div
+                class="mx-auto mb-5 max-w-[68ch] border-t-2 pt-8"
+                style="border-color: var(--reader-rule);"
+              >
+                <p class="reader-note">Chapter {loadedChapter.number}</p>
+                <h2
+                  class="mt-1 font-display text-2xl leading-tight font-extrabold tracking-[-0.03em] sm:text-3xl"
+                >
+                  {loadedChapter.name}
+                </h2>
+              </div>
+            {/if}
+
+            <article
+              class="reader-body dropcap"
+              style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+              aria-label={`Chapter ${loadedChapter.number}: ${loadedChapter.name}`}
+            >
+              {#each plainContentToParagraphs(loadedChapter.content) as paragraph, paragraphIndex (paragraphIndex)}
+                <p>{paragraph}</p>
+              {/each}
+            </article>
+          {/each}
+
+          {#if currentMaxChapter < data.chapter_count}
+            <div
+              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-6 text-center"
+              style="border-color: var(--reader-rule);"
+            >
+              {#if loadNextError}
+                <p
+                  role="alert"
+                  class="mb-3 font-reading text-sm"
+                  style="color: var(--reader-accent);"
+                >
+                  {loadNextError}
+                </p>
+              {/if}
+              <button
+                type="button"
+                class="reader-btn"
+                onclick={loadNextFromButton}
+                disabled={isLoadingNext}
+              >
+                {#if isLoadingNext}
+                  Loading chapter {currentMaxChapter + 1}…
+                {:else}
+                  Load chapter {currentMaxChapter + 1}
+                {/if}
+              </button>
+              <p class="mt-3 font-reading text-sm" style="color: var(--reader-muted);">
+                Infinite reading is on. Scroll down or load the next chapter now.
+              </p>
+            </div>
+          {:else}
+            <div
+              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-8 text-center"
+              style="border-color: var(--reader-rule);"
+            >
+              <p class="reader-note">End of the serial</p>
+              <h2 class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em]">
+                You have caught up.
+              </h2>
+              <p class="mt-2 font-reading text-base" style="color: var(--reader-muted);">
+                New chapters will appear here when they are added.
+              </p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <a href={`/${novel_id}`} class="reader-btn reader-btn-primary">Back to novel</a>
+                <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
+                  Back to top
+                </button>
+              </div>
+            </div>
+          {/if}
+        {:else}
+          <article
+            class="reader-body dropcap"
+            style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+            aria-label={`Chapter ${chapter_number}: ${chapter_name}`}
+          >
+            {#if paragraphs.length > 0}
+              {#each paragraphs as paragraph, index (index)}
+                <p>{paragraph}</p>
+              {/each}
+            {:else}
+              <p class="reader-note">This chapter has no text yet.</p>
+            {/if}
+          </article>
+
+          {#if !hasNextChapter}
+            <div
+              class="mx-auto mt-8 max-w-[68ch] border-t-2 pt-8 text-center"
+              style="border-color: var(--reader-rule);"
+            >
+              <p class="reader-note">End of the serial</p>
+              <h2 class="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em]">
+                You have caught up.
+              </h2>
+              <p class="mt-2 font-reading text-base" style="color: var(--reader-muted);">
+                New chapters will appear here when they are added.
+              </p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <a href={`/${novel_id}`} class="reader-btn reader-btn-primary">Back to novel</a>
+                <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
+                  Back to top
+                </button>
+              </div>
+            </div>
+          {/if}
+        {/if}
+      </div>
+
+      {#if !pageSettings.infiniteReading}
+        <div class="border-t px-5 py-6 sm:px-10 sm:py-7" style="border-color: var(--reader-rule);">
+          <div class="mx-auto flex max-w-[68ch] flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              {#if hasPrevChapter}
+                <a href={`/${novel_id}/${prevChapter}`} class="reader-btn">
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  Previous
+                </a>
+              {/if}
+              <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
+                <ChevronUp size={16} aria-hidden="true" />
+                Top
+              </button>
+            </div>
+
+            {#if hasNextChapter}
+              <a href={`/${novel_id}/${nextChapter}`} class="reader-btn reader-btn-primary">
+                Next chapter
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
+            {/if}
+          </div>
         </div>
       {/if}
-
-      <article
-        style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
-        class="prose prose-lg dark:prose-invert max-w-none pb-4"
-      >
-        {#each plainContentToParagraphs(chap.content) as paragraph, i (i)}
-          <p class="mb-6">{paragraph}</p>
-        {/each}
-      </article>
-    {/each}
-
-    <!-- End of book message -->
-    {#if currentMaxChapter >= data.chapter_count}
-      <div class="flex justify-center pb-3 pt-8">
-        <span>You have caught up!</span>
-      </div>
-    {/if}
-  {:else}
-    <!-- Single chapter mode (default behavior) -->
-    <article
-      style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
-      class="prose prose-lg dark:prose-invert max-w-none pb-4"
-    >
-      {#each paragraphs as paragraph, i (i)}
-        <p class="mb-6">{paragraph}</p>
-      {/each}
-    </article>
-
-    {#if !hasNextChapter}
-      <div class="flex justify-center pb-3">
-        <span>You have caught up!</span>
-      </div>
-    {/if}
-  {/if}
-
-  <!-- Bottom Chapter Navigation (hidden in infinite reading mode) -->
-  {#if !pageSettings.infiniteReading}
-    <div class="flex flex-col gap-2 border-t border-gray-200 pt-3 sm:pt-4 dark:border-gray-700">
-      {#if hasNextChapter}
-        <LinkButton
-          class="border border-gray-700 text-sm sm:text-base"
-          href="/{novel_id}/{nextChapter}"
-        >
-          Next Chapter
-          <ChevronRight size={18} class="sm:w-5 sm:h-5" />
-        </LinkButton>
-      {:else}
-        <div></div>
-      {/if}
-
-      {#if hasPrevChapter}
-        <LinkButton
-          href="/{novel_id}/{prevChapter}"
-          class="bg-pennBlue-900 w-full border border-gray-700 text-sm sm:text-base"
-        >
-          <div class="flex items-center gap-2">
-            <ChevronLeft size={18} class="sm:w-5 sm:h-5" />
-            <span>Previous Chapter</span>
-          </div>
-        </LinkButton>
-      {:else}
-        <div></div>
-      {/if}
-      <Button
-        class="bg-pennBlue-900 w-full border border-gray-700 text-sm sm:text-base"
-        onclick={() => scrollPage('top')}
-      >
-        <span>Go to Top</span>
-        <ChevronUp size={18} class="sm:w-5 sm:h-5" />
-      </Button>
     </div>
-  {/if}
+  </div>
 </div>
-
-<!-- Hidden form to store progress values -->
-<form action="?/progress" class="hidden" method="POST" use:enhance bind:this={progressForm}>
-  <input type="text" name="lastChapterNumber" value={last_chapter_number} />
-  <input type="text" name="chapterName" value={chapter_name} />
-  <input type="text" name="chapterNumber" value={chapter_number} />
-</form>

@@ -1,41 +1,50 @@
 <script lang="ts">
-  import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
-  import { fly } from 'svelte/transition'
-
   import PlayPauseButton from './PlayPauseButton.svelte'
   import SpeedMenu from './SpeedMenu.svelte'
   import StopButton from './StopButton.svelte'
   import VoiceSelector from './VoiceSelector.svelte'
   import Wave from './Wave.svelte'
+  import type { PlayerTheme } from './theme'
 
   interface Props {
     text: string
     nextPageUrl?: string
-    themeName: string
-    themes: Record<string, { background: string; color: string }>
+    theme: PlayerTheme
   }
 
-  let { text, nextPageUrl, themeName, themes }: Props = $props()
-  const _player = TikTokPlayer.getInstance()
+  let { text, nextPageUrl, theme }: Props = $props()
 </script>
 
 <div
-  transition:fly={{ y: 100, duration: 300 }}
-  class="fixed bottom-0 right-0 left-0 w-full
-         sm:bottom-4 sm:right-4 sm:left-auto sm:w-80
-         border border-gray-300 dark:border-gray-700
-         p-3 shadow-xl z-40
-         sm:rounded-lg rounded-t-lg rounded-b-none"
-  style="background-color: {themes[themeName]?.background ||
-    themes.default.background}; color: {themes[themeName]?.color || themes.default.color};"
+  class="mini-player fixed right-4 bottom-4 left-4 z-50 border-2 p-3 sm:left-auto sm:w-[22rem]"
+  style="--reader-bg: {theme.background}; --reader-fg: {theme.color}; --reader-muted: {theme.muted}; --reader-rule: {theme.rule}; --reader-accent: {theme.accent}; border-color: var(--reader-rule); background-color: var(--reader-bg); color: var(--reader-fg); box-shadow: var(--shadow-float);"
   role="region"
-  aria-label="Mini Text to Speech Player"
+  aria-label="Mini chapter narration player"
 >
-  <div class="flex items-center gap-2 mb-2">
+  <div class="flex items-center gap-2">
     <PlayPauseButton compact={true} {text} {nextPageUrl} />
     <StopButton compact={true} />
+    <div class="min-w-0 flex-1">
+      <Wave />
+    </div>
     <SpeedMenu />
     <VoiceSelector compact={true} />
-    <Wave />
   </div>
 </div>
+
+<style>
+  .mini-player {
+    animation: mini-player-in 180ms ease-out;
+  }
+
+  @keyframes mini-player-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

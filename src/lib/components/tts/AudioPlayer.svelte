@@ -6,15 +6,15 @@
 
   import FullPlayer from './FullPlayer.svelte'
   import MiniPlayer from './MiniPlayer.svelte'
+  import type { PlayerTheme } from './theme'
 
   interface Props {
     text: string
     nextPageUrl?: string
-    themeName: string
-    themes: Record<string, { background: string; color: string }>
+    theme: PlayerTheme
   }
 
-  let { text, nextPageUrl, themeName, themes }: Props = $props()
+  let { text, nextPageUrl, theme }: Props = $props()
   const player = TikTokPlayer.getInstance()
 
   let isInViewport = $state(true)
@@ -48,32 +48,40 @@
     }
   }
 
+  function startOrTogglePlayback() {
+    switch (player.playbackState) {
+      case 'playing':
+        player.pause()
+        break
+      case 'paused':
+        player.resume()
+        break
+      case 'stopped': {
+        const voice = getLocalStorageItem('tiktokVoice', 'female') as 'male' | 'female'
+        player.play(text, voice, nextPageUrl ? () => goto(nextPageUrl) : undefined)
+        break
+      }
+    }
+  }
+
   $effect(() => {
     if (!browser) return
 
     function handleKeyPress(event: KeyboardEvent) {
-      if (event.code === 'Space') {
-        const target = event.target as HTMLElement
-        const isTyping =
-          target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
+      const target = event.target as HTMLElement | null
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      const isControl = target?.closest('button, a, select, [role="button"]')
 
-        if (!isTyping) {
-          event.preventDefault()
-
-          switch (player.playbackState) {
-            case 'playing':
-              player.pause()
-              break
-            case 'paused':
-              player.resume()
-              break
-            case 'stopped': {
-              const voice = getLocalStorageItem('tiktokVoice', 'female') as 'male' | 'female'
-              player.play(text, voice, nextPageUrl ? () => goto(nextPageUrl) : undefined)
-              break
-            }
-          }
-        }
+      if (
+        event.code === 'Space' &&
+        !isTyping &&
+        !isControl &&
+        !document.querySelector('dialog[open]')
+      ) {
+        event.preventDefault()
+        startOrTogglePlayback()
       }
     }
 
@@ -96,9 +104,9 @@
 </script>
 
 <div use:observeIntersection class="audio-player-full">
-  <FullPlayer {text} {nextPageUrl} {themeName} {themes} />
+  <FullPlayer {text} {nextPageUrl} {theme} />
 </div>
 
 {#if shouldShowMiniPlayer}
-  <MiniPlayer {text} {nextPageUrl} {themeName} {themes} />
+  <MiniPlayer {text} {nextPageUrl} {theme} />
 {/if}

@@ -55,11 +55,14 @@ export function processString(original: string, bracketedString: string): string
       result += original[i - bracketCount]
     }
   }
-  // Return the processed string
-  return result.replace(
-    /\[([^\]]+)\]/g,
-    (_match, p1) => `<span class="text-yellow-600">${p1}</span>`
-  )
+
+  const escaped = result
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+  return escaped.replace(/\[([^\]]+)\]/g, (_match, p1) => `<mark class="search-hit">${p1}</mark>`)
 }
 
 const options = {

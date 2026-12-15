@@ -31,19 +31,18 @@
 </script>
 
 <button
+  type="button"
   onclick={handleClick}
   disabled={player.playbackState === 'loading'}
-  class="hover:bg-pennBlue-600 cursor-pointer rounded-lg border border-gray-300
-         {compact ? 'p-2' : 'p-2 sm:p-3'}
-         dark:border-gray-700
-         disabled:opacity-50 disabled:cursor-not-allowed"
-  aria-label={player.playbackState === 'playing' ? 'Pause' : 'Play'}
+  class="player-btn {compact ? 'min-h-8 min-w-8 p-1.5' : ''}"
+  aria-label={player.playbackState === 'playing' ? 'Pause narration' : 'Play narration'}
+  title={player.playbackState === 'playing' ? 'Pause narration' : 'Play narration'}
 >
   {#if player.playbackState === 'loading'}
-    <Loader2 class="animate-spin {compact ? 'w-4 h-4' : 'w-[18px] h-[18px] sm:w-5 sm:h-5'}" />
+    <Loader2 class="h-4 w-4 animate-spin" aria-hidden="true" />
   {:else if player.playbackState === 'playing'}
-    <Pause class={compact ? 'w-4 h-4' : 'w-[18px] h-[18px] sm:w-5 sm:h-5'} />
+    <Pause size={compact ? 15 : 17} aria-hidden="true" />
   {:else}
-    <Play size={compact ? 16 : 18} class="sm:w-5 sm:h-5" />
+    <Play size={compact ? 15 : 17} aria-hidden="true" />
   {/if}
 </button>

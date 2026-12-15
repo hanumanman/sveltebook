@@ -1,7 +1,6 @@
 <script lang="ts">
   import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
   import { ChevronDown } from 'lucide-svelte'
-  import { fly } from 'svelte/transition'
 
   const voices = [
     { id: 'female', name: 'Female' },
@@ -45,35 +44,27 @@
 
 <div class="voice-selector-container relative inline-block">
   <button
+    type="button"
     onclick={toggleMenu}
-    class="flex items-center gap-1 hover:bg-pennBlue-600 cursor-pointer
-           rounded-lg border border-gray-300
-           {compact ? 'p-2 text-xs' : 'p-2 sm:p-3 text-sm'}
-           dark:border-gray-700"
+    class="player-btn gap-1 {compact ? 'min-h-8 min-w-8 p-1.5' : ''}"
     aria-haspopup="menu"
     aria-expanded={isOpen}
-    aria-label={`Voice: ${voices.find((v) => v.id === selectedVoice)?.name}`}
+    aria-label={`Narration voice: ${voices.find((voice) => voice.id === selectedVoice)?.name}`}
+    title="Narration voice"
   >
-    <span class="font-medium">{voices.find((v) => v.id === selectedVoice)?.name}</span>
-    <ChevronDown size={compact ? 14 : 16} class="w-4 h-4" />
+    <span class="font-label text-xs font-semibold">
+      {voices.find((voice) => voice.id === selectedVoice)?.name}
+    </span>
+    <ChevronDown size={14} aria-hidden="true" />
   </button>
 
   {#if isOpen}
-    <div
-      transition:fly={{ y: -10, duration: 200 }}
-      class="absolute top-full right-0 mt-2 bg-pennBlue-900 border border-gray-700
-             rounded-lg shadow-xl z-50 overflow-hidden min-w-[120px]"
-      role="menu"
-      aria-label="Voice options"
-    >
+    <div class="player-menu" role="menu" aria-label="Voice options">
       {#each voices as voice (voice.id)}
         <button
+          type="button"
           onclick={() => setVoice(voice.id)}
-          class="w-full text-left px-4 py-2
-                 hover:bg-pennBlue-700 transition-colors
-                 {compact ? 'text-xs' : 'text-sm'}
-                 text-gray-300
-                 {selectedVoice === voice.id ? 'bg-pennBlue-700 text-white' : ''}"
+          class="player-menu-item"
           role="menuitem"
           aria-current={selectedVoice === voice.id ? 'true' : undefined}
         >

@@ -4,42 +4,51 @@
   import VoiceSelector from '$lib/components/VoiceSelector.svelte'
   import TikTokPlayer from '$lib/services/tiktokPlayer.svelte'
   import { getLocalStorageItem, setLocalStorageItem } from '$lib/utils/localStorage'
-  import { fade, fly } from 'svelte/transition'
+  import { X } from 'lucide-svelte'
 
-  import { pageSettings, themes } from './pageSettings.svelte'
+  import { type TTheme, pageSettings, themes } from './pageSettings.svelte'
 
   interface Props {
     open: boolean
     toggleDialogFn: () => void
+    previewText?: string
   }
 
-  let { open, toggleDialogFn }: Props = $props()
+  let { open, toggleDialogFn, previewText }: Props = $props()
 
   const tts = TikTokPlayer.getInstance()
 
-  // Playback speed state
+  let dialogEl: HTMLDialogElement | undefined = $state()
   let playbackSpeed = $state(1.0)
+  let autoplay = $state(false)
 
-  // Load playback speed from localStorage
   $effect(() => {
     if (!browser) return
-    const savedSpeed = getLocalStorageItem('tiktokPlaybackRate', 1, parseFloat)
-    playbackSpeed = savedSpeed
+    playbackSpeed = getLocalStorageItem('tiktokPlaybackRate', 1, parseFloat)
+    autoplay = getLocalStorageItem('tiktokAutoplay', false, (value) => value === 'true')
   })
 
-  // Apply playback speed changes
   $effect(() => {
     if (!browser) return
     tts.setPlaybackRate(playbackSpeed)
   })
 
-  //Convert themes to an array
   const themesArray = Object.entries(themes).map(([key, value]) => ({
-    key,
+    key: key as TTheme,
     value
   }))
 
-  // Prevent body scroll when dialog is open
+  const previewCopy = $derived(
+    previewText?.trim() ||
+      'Chapter text appears here at your chosen size, line height, and theme. Adjust the controls until a long chapter feels easy to read.'
+  )
+
+  $effect(() => {
+    if (!dialogEl) return
+    if (open && !dialogEl.open) dialogEl.showModal()
+    if (!open && dialogEl.open) dialogEl.close()
+  })
+
   $effect(() => {
     if (browser && open) {
       document.body.style.overflow = 'hidden'
@@ -48,161 +57,240 @@
       }
     }
   })
+
+  function handleBackdropClick(event: MouseEvent) {
+    if (event.target === dialogEl) {
+      toggleDialogFn()
+    }
+  }
+
+  function handleDialogClose() {
+    if (open) toggleDialogFn()
+  }
 </script>
 
-{#if open}
-  <!-- Backdrop -->
-  <div
-    transition:fade={{ duration: 200 }}
-    class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-    onclick={toggleDialogFn}
-    onkeydown={(e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        toggleDialogFn()
-      }
-    }}
-    role="button"
-    tabindex="0"
-  ></div>
-
-  <!-- Dialog content - bottom sheet on mobile, centered on desktop -->
-  <div
-    transition:fly={{ y: 500, duration: 300 }}
-    class="fixed bottom-0 left-0 right-0 md:bottom-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2
-           bg-pennBlue-900 rounded-t-2xl md:rounded-2xl border-2 border-gray-400
-           max-h-[85vh] md:max-h-[90vh] overflow-y-auto z-50
-           w-full md:max-w-xl"
-  >
-    <!-- Mobile drag handle -->
-    <div class="md:hidden flex justify-center pt-3 pb-2">
-      <div class="w-12 h-1 bg-gray-500 rounded-full"></div>
+<dialog
+  bind:this={dialogEl}
+  class="modal-dialog"
+  aria-labelledby="settings-title"
+  onclick={handleBackdropClick}
+  onclose={handleDialogClose}
+>
+  <div class="flex max-h-[calc(100dvh-2rem)] flex-col border-2 border-ink bg-paper-50 shadow-float">
+    <div class="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-4 sm:px-6">
+      <h2 id="settings-title" class="font-display text-2xl font-extrabold tracking-[-0.03em]">
+        Reading settings
+      </h2>
+      <button
+        type="button"
+        onclick={toggleDialogFn}
+        class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-paper-50 text-ink transition-colors hover:bg-paper-200"
+        aria-label="Close reading settings"
+        title="Close reading settings"
+      >
+        <X size={18} aria-hidden="true" />
+      </button>
     </div>
 
-    <div class="flex flex-col gap-4 p-4 md:p-6 text-gray-300">
-      <h1 class="text-xl md:text-2xl font-bold mb-2">Reading Settings</h1>
+    <div class="overflow-y-auto px-5 py-5 sm:px-6">
+      <section aria-labelledby="text-settings-heading">
+        <h3
+          id="text-settings-heading"
+          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+        >
+          Text
+        </h3>
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <div>
+            <div class="flex items-center justify-between gap-3">
+              <label
+                for="font-size"
+                class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+              >
+                Font size
+              </label>
+              <output
+                for="font-size"
+                class="font-label text-xs font-semibold text-ink-muted tabular-nums"
+              >
+                {pageSettings.fontSize.toFixed(1)} px
+              </output>
+            </div>
+            <input
+              id="font-size"
+              type="range"
+              class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
+              bind:value={pageSettings.fontSize}
+              min="14"
+              max="28"
+              step="0.5"
+            />
+          </div>
 
-      <div class="w-full">
-        <h2 class="text-base md:text-lg mb-2">Font size</h2>
-        <div class="flex gap-3 items-center">
-          <input
-            type="range"
-            class="grow h-2 cursor-pointer"
-            bind:value={pageSettings.fontSize}
-            min="12"
-            max="24"
-            step="0.1"
-          />
-          <p class="min-w-[60px] text-right">{pageSettings.fontSize.toFixed(1)} px</p>
+          <div>
+            <div class="flex items-center justify-between gap-3">
+              <label
+                for="line-height"
+                class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+              >
+                Line height
+              </label>
+              <output
+                for="line-height"
+                class="font-label text-xs font-semibold text-ink-muted tabular-nums"
+              >
+                {pageSettings.lineHeight.toFixed(2)}
+              </output>
+            </div>
+            <input
+              id="line-height"
+              type="range"
+              class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
+              bind:value={pageSettings.lineHeight}
+              min="1.2"
+              max="2.4"
+              step="0.05"
+            />
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="w-full">
-        <h2 class="text-base md:text-lg mb-2">Line height</h2>
-        <div class="flex gap-3 items-center">
-          <input
-            type="range"
-            class="grow h-2 cursor-pointer"
-            bind:value={pageSettings.lineHeight}
-            min="1.0"
-            max="3.0"
-            step="0.1"
-          />
-          <p class="min-w-[60px] text-right">{pageSettings.lineHeight.toFixed(1)}</p>
-        </div>
-      </div>
-
-      <div class="w-full">
-        <h2 class="text-base md:text-lg mb-2">Theme</h2>
-        <div class="grid grid-cols-5 md:grid-cols-6 gap-2">
-          {#each themesArray as { key, value }, i (i)}
+      <section aria-labelledby="theme-settings-heading" class="mt-6 border-t border-ink/20 pt-5">
+        <h3
+          id="theme-settings-heading"
+          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+        >
+          Theme
+        </h3>
+        <div class="mt-3 grid grid-cols-5 gap-2">
+          {#each themesArray as { key, value } (key)}
             <button
-              class="aspect-square rounded-lg border-2 transition-all text-2xl font-bold
-                     {pageSettings.theme === key ? 'border-white scale-105' : 'border-transparent'}"
-              style="color:{value.color}; background-color:{value.background};"
+              type="button"
+              class="flex h-15 cursor-pointer flex-col items-center justify-center gap-0.5 border-2 px-1 transition-colors {pageSettings.theme ===
+              key
+                ? 'border-ink ring-2 ring-vermilion-500 ring-offset-2 ring-offset-paper-50'
+                : 'border-ink/30 hover:border-ink'}"
+              style="background-color: {value.background}; color: {value.color};"
               onclick={() => {
-                pageSettings.theme = key as keyof typeof themes
+                pageSettings.theme = key
               }}
+              aria-pressed={pageSettings.theme === key}
+              aria-label={`Theme: ${value.label}`}
+              title={value.label}
             >
-              A
+              <span class="font-reading text-base leading-none font-semibold">Aa</span>
+              <span
+                class="max-w-full truncate font-label text-[9px] font-semibold tracking-[0.04em] uppercase"
+              >
+                {value.label}
+              </span>
             </button>
           {/each}
         </div>
-      </div>
 
-      <div
-        style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};background-color: {themes[
-          pageSettings.theme
-        ].background}; color: {themes[pageSettings.theme].color};"
-        class="p-4 rounded-lg border border-gray-600"
-      >
-        <p class="line-clamp-3">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Ullam, consectetur sunt, aliquam
-          corrupti cupiditate doloremque, ipsum suscipit adipisci maxime itaque beatae quae delectus
-          inventore nihil.
-        </p>
-      </div>
-
-      <div class="w-full border-t border-gray-600 pt-4">
-        <h2 class="text-base md:text-lg mb-2">Infinite Reading Mode</h2>
-        <p class="text-sm text-gray-400 mb-3">
-          Automatically load next chapter when scrolling to bottom
-        </p>
-        <label
-          class="flex items-center gap-3 cursor-pointer p-3 bg-pennBlue-800/50 rounded-lg hover:bg-pennBlue-800"
+        <div
+          class="mt-4 border-2 p-4"
+          style="border-color: {themes[pageSettings.theme].rule}; background-color: {themes[
+            pageSettings.theme
+          ].background}; color: {themes[pageSettings.theme].color};"
         >
+          <p
+            class="line-clamp-3 font-reading"
+            style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+          >
+            {previewCopy}
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="reading-settings-heading" class="mt-6 border-t border-ink/20 pt-5">
+        <h3
+          id="reading-settings-heading"
+          class="font-display text-lg font-extrabold tracking-[-0.02em]"
+        >
+          Reading flow
+        </h3>
+        <label class="mt-3 flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             bind:checked={pageSettings.infiniteReading}
-            class="w-6 h-6 rounded border-gray-300 cursor-pointer accent-blue-500"
+            class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-vermilion-500"
           />
-          <span class="text-base">Enable infinite reading</span>
+          <span>
+            <span class="block font-display text-base font-bold">Infinite reading</span>
+            <span class="mt-0.5 block text-sm leading-relaxed text-ink-muted">
+              Load the next chapter as you scroll toward the end.
+            </span>
+          </span>
         </label>
-      </div>
+      </section>
 
-      <div class="w-full border-t border-gray-600 pt-4">
-        <h2 class="text-base md:text-lg mb-3">TTS Voice</h2>
-        <VoiceSelector />
-      </div>
-
-      <div class="w-full border-t border-gray-600 pt-4">
-        <h2 class="text-base md:text-lg mb-3">Autoplay</h2>
-        <p class="text-sm text-gray-400 mb-3">Automatically start TTS when opening a new chapter</p>
-        <label
-          class="flex items-center gap-3 cursor-pointer p-3 bg-pennBlue-800/50 rounded-lg hover:bg-pennBlue-800"
+      <section
+        aria-labelledby="narration-settings-heading"
+        class="mt-6 border-t border-ink/20 pt-5"
+      >
+        <h3
+          id="narration-settings-heading"
+          class="font-display text-lg font-extrabold tracking-[-0.02em]"
         >
+          Narration
+        </h3>
+
+        <div class="mt-3">
+          <p class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase">Voice</p>
+          <div class="mt-2">
+            <VoiceSelector />
+          </div>
+        </div>
+
+        <label class="mt-4 flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
-            checked={getLocalStorageItem('tiktokAutoplay', false, (v) => v === 'true')}
-            onchange={(e) => {
-              setLocalStorageItem('tiktokAutoplay', e.currentTarget.checked, String)
+            bind:checked={autoplay}
+            onchange={(event) => {
+              setLocalStorageItem('tiktokAutoplay', event.currentTarget.checked, String)
             }}
-            class="w-6 h-6 rounded border-gray-300 cursor-pointer accent-blue-500"
+            class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-vermilion-500"
           />
-          <span class="text-base">Enable autoplay</span>
+          <span>
+            <span class="block font-display text-base font-bold">Autoplay narration</span>
+            <span class="mt-0.5 block text-sm leading-relaxed text-ink-muted">
+              Start narration automatically when a chapter opens.
+            </span>
+          </span>
         </label>
-      </div>
 
-      <div class="w-full">
-        <h2 class="text-base md:text-lg mb-2">Playback Speed</h2>
-        <div class="flex gap-3 items-center">
+        <div class="mt-4">
+          <div class="flex items-center justify-between gap-3">
+            <label
+              for="playback-speed"
+              class="font-label text-xs font-semibold tracking-[0.08em] text-ink uppercase"
+            >
+              Playback speed
+            </label>
+            <output
+              for="playback-speed"
+              class="font-label text-xs font-semibold text-ink-muted tabular-nums"
+            >
+              {playbackSpeed.toFixed(1)}x
+            </output>
+          </div>
           <input
+            id="playback-speed"
             type="range"
-            class="grow h-2 cursor-pointer"
+            class="mt-3 h-2 w-full cursor-pointer accent-vermilion-500"
             bind:value={playbackSpeed}
             min="0.5"
             max="2.0"
             step="0.1"
           />
-          <p class="min-w-[60px] text-right">{playbackSpeed.toFixed(1)}x</p>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="flex gap-3 pt-2 sticky bottom-0 bg-pennBlue-900 pb-2 -mb-2">
-        <Button class="flex-1 py-3 text-base" onclick={() => pageSettings.reset()}>Reset</Button>
-
-        <Button class="flex-1 py-3 text-base" onclick={toggleDialogFn}>Save & Close</Button>
-      </div>
+    <div class="flex gap-2 border-t-2 border-ink px-5 py-4 sm:px-6">
+      <Button variant="secondary" class="flex-1" onclick={() => pageSettings.reset()}>Reset</Button>
+      <Button class="flex-1" onclick={toggleDialogFn}>Save & close</Button>
     </div>
   </div>
-{/if}
+</dialog>

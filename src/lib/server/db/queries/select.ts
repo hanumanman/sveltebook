@@ -1,4 +1,4 @@
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 
 import { db } from '..'
 import { chaptersTable, novelsTable, progressTable, usersTable } from '../schema'
@@ -67,6 +67,24 @@ export async function getProgress(novelId: number, userId: number) {
     .where(and(eq(progressTable.novel_id, novelId), eq(progressTable.user_id, userId)))
     .limit(1)
   return progress[0]
+}
+
+export async function getUserProgress(userId: number) {
+  return await db
+    .select({
+      novel_id: progressTable.novel_id,
+      last_chapter_number: progressTable.last_chapter_number,
+      last_chapter_name: progressTable.last_chapter_name,
+      novel_name: novelsTable.novel_name,
+      novel_author: novelsTable.novel_author,
+      novel_image_link: novelsTable.novel_image_link,
+      novel_genre: novelsTable.novel_genre,
+      chapter_count: sql<number>`(select count(*) from chapters where chapters.novel_id = ${progressTable.novel_id})`
+    })
+    .from(progressTable)
+    .innerJoin(novelsTable, eq(progressTable.novel_id, novelsTable.id))
+    .where(eq(progressTable.user_id, userId))
+    .limit(3)
 }
 
 export async function getChaptersList(novelId: number) {

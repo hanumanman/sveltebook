@@ -3,21 +3,39 @@
   import type { Snippet } from 'svelte'
   import type { HTMLAnchorAttributes } from 'svelte/elements'
 
+  type Variant = 'primary' | 'secondary' | 'ink' | 'ghost'
+  type Size = 'sm' | 'md' | 'lg'
+
   type LinkButtonProps = HTMLAnchorAttributes & {
     children?: Snippet<[]>
+    variant?: Variant
+    size?: Size
   }
 
-  let { children, href = '/', class: className, ...props }: LinkButtonProps = $props()
+  let {
+    children,
+    href = '/',
+    class: className,
+    variant = 'primary',
+    size = 'md',
+    ...props
+  }: LinkButtonProps = $props()
+
+  const variantClasses: Record<Variant, string> = {
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    ink: 'btn-ink',
+    ghost: 'btn-ghost'
+  }
+
+  const sizeClasses: Record<Size, string> = {
+    sm: 'btn-sm',
+    md: '',
+    lg: 'btn-lg'
+  }
 </script>
 
-<a
-  {href}
-  {...props}
-  class={cn(
-    'bg-burgundy-500 flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3  py-2 text-center text-white transition-all duration-300 hover:inset-shadow-sm hover:brightness-125',
-    className
-  )}
->
+<a {href} class={cn('btn', variantClasses[variant], sizeClasses[size], className)} {...props}>
   {#if children}
     {@render children()}
   {/if}

@@ -1,32 +1,42 @@
 <script lang="ts">
+  import { Headphones } from 'lucide-svelte'
+
   import PlayPauseButton from './PlayPauseButton.svelte'
   import SpeedMenu from './SpeedMenu.svelte'
   import StopButton from './StopButton.svelte'
   import VoiceSelector from './VoiceSelector.svelte'
   import Wave from './Wave.svelte'
+  import type { PlayerTheme } from './theme'
 
   interface Props {
     text: string
     nextPageUrl?: string
-    themeName: string
-    themes: Record<string, { background: string; color: string }>
+    theme: PlayerTheme
   }
 
-  let { text, nextPageUrl, themeName, themes }: Props = $props()
+  let { text, nextPageUrl, theme }: Props = $props()
 </script>
 
 <div
-  class="rounded-lg border border-gray-300 dark:border-gray-700 p-4 mb-6"
-  style="background-color: {themes[themeName]?.background ||
-    themes.default.background}; color: {themes[themeName]?.color || themes.default.color};"
+  class="border-b"
+  style="--reader-bg: {theme.background}; --reader-fg: {theme.color}; --reader-muted: {theme.muted}; --reader-rule: {theme.rule}; --reader-accent: {theme.accent}; border-color: var(--reader-rule);"
   role="region"
-  aria-label="Text to Speech Player"
+  aria-label="Chapter narration"
 >
-  <div class="flex items-center gap-3">
-    <PlayPauseButton {text} {nextPageUrl} />
-    <StopButton />
-    <SpeedMenu />
-    <VoiceSelector />
-    <Wave />
+  <div class="mx-auto flex max-w-[68ch] flex-col gap-2.5 px-5 py-4 sm:px-10">
+    <div class="flex flex-wrap items-center gap-2">
+      <PlayPauseButton {text} {nextPageUrl} />
+      <StopButton />
+      <div class="min-w-[4rem] flex-1">
+        <Wave />
+      </div>
+      <SpeedMenu />
+      <VoiceSelector />
+    </div>
+    <p class="reader-note flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      <Headphones size={13} aria-hidden="true" />
+      <span>Listen to this chapter</span>
+      <span class="font-normal tracking-normal normal-case">· Space to play or pause</span>
+    </p>
   </div>
 </div>
