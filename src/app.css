@@ -91,15 +91,50 @@
   --color-ochre-600: #85540d;
   --color-success: #1f6a4a;
   --color-error: #b42318;
+  --color-field-hover: #fbf9f3;
+  --color-field-focus: #fffdf8;
 
   --shadow-paper: 0 1px 0 rgba(24, 25, 21, 0.16), 0 18px 36px -28px rgba(24, 25, 21, 0.55);
   --shadow-float: 0 2px 0 rgba(24, 25, 21, 0.14), 0 20px 45px -24px rgba(24, 25, 21, 0.5);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-paper-50: #1c1d18;
+  --color-paper-100: #141512;
+  --color-paper-200: #272822;
+  --color-paper-300: #393a32;
+  --color-ink: #ede8dc;
+  --color-ink-soft: #c4bfb2;
+  --color-ink-muted: #9a9588;
+  --color-vermilion-100: #3b1912;
+  --color-vermilion-200: #572318;
+  --color-vermilion-500: #ec6247;
+  --color-vermilion-600: #f77c60;
+  --color-vermilion-700: #ff9a80;
+  --color-pine-100: #172f29;
+  --color-pine-200: #22453b;
+  --color-pine-500: #6ec4b2;
+  --color-pine-600: #5bb5a2;
+  --color-pine-700: #8fd9c9;
+  --color-ochre-100: #3a2b12;
+  --color-ochre-500: #e5a84b;
+  --color-ochre-600: #f1bd69;
+  --color-success: #5bc997;
+  --color-error: #ff8c78;
+  --color-field-hover: #23241e;
+  --color-field-focus: #282921;
+
+  --shadow-paper: 0 1px 0 rgba(237, 232, 220, 0.08), 0 18px 36px -28px rgba(0, 0, 0, 0.85);
+  --shadow-float: 0 2px 0 rgba(237, 232, 220, 0.06), 0 20px 45px -24px rgba(0, 0, 0, 0.85);
 }
 
 @layer base {
   html {
     background-color: var(--color-paper-100);
     color: var(--color-ink);
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -203,11 +238,11 @@
   }
 
   .field:hover {
-    background-color: #fbf9f3;
+    background-color: var(--color-field-hover);
   }
 
   .field:focus {
-    background-color: #fffdf8;
+    background-color: var(--color-field-focus);
     border-color: var(--color-pine-500);
     outline: 2px solid var(--color-pine-500);
     outline-offset: 1px;

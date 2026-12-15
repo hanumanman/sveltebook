@@ -3,7 +3,8 @@
   import { page } from '$app/state'
   import type { SessionValidationResult } from '$lib/server/auth/auth'
   import { cn } from '$lib/utils'
-  import { LogIn, LogOut, Upload } from 'lucide-svelte'
+  import { LogIn, LogOut, Moon, Sun, Upload } from 'lucide-svelte'
+  import { onMount } from 'svelte'
 
   import Button from './Button.svelte'
 
@@ -14,6 +15,33 @@
 
   let { session, user }: Props = $props()
   const path = $derived(page.url.pathname)
+
+  let dark = $state(false)
+
+  function applyTheme(nextDark: boolean, persist: boolean) {
+    dark = nextDark
+    document.documentElement.dataset.theme = nextDark ? 'dark' : 'light'
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const paper = getComputedStyle(document.documentElement)
+      .getPropertyValue('--color-paper-100')
+      .trim()
+    if (meta && paper) meta.setAttribute('content', paper)
+    if (persist) localStorage.setItem('theme', nextDark ? 'dark' : 'light')
+  }
+
+  function toggleTheme() {
+    applyTheme(!dark, true)
+  }
+
+  onMount(() => {
+    dark = document.documentElement.dataset.theme === 'dark'
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (!localStorage.getItem('theme')) applyTheme(event.matches, false)
+    }
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  })
 </script>
 
 <header id="blackbook-header" class="sticky top-0 z-40 border-b-2 border-ink bg-paper-50">
@@ -62,6 +90,20 @@
         <Upload size={17} aria-hidden="true" />
         <span class="hidden sm:inline">Upload</span>
       </a>
+      <Button
+        variant="ghost"
+        size="sm"
+        class="px-2"
+        onclick={toggleTheme}
+        aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+        title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      >
+        {#if dark}
+          <Sun size={16} aria-hidden="true" />
+        {:else}
+          <Moon size={16} aria-hidden="true" />
+        {/if}
+      </Button>
 
       <span class="mx-1 hidden h-6 w-px bg-ink/25 sm:block" aria-hidden="true"></span>
 
