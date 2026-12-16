@@ -7,6 +7,7 @@
   import { onMount } from 'svelte'
 
   import Button from './Button.svelte'
+  import LogoMark from './LogoMark.svelte'
 
   interface Props {
     session: SessionValidationResult['session']
@@ -48,12 +49,7 @@
       class="group inline-flex shrink-0 items-center gap-2.5"
       aria-label="Blackbook catalog"
     >
-      <span
-        aria-hidden="true"
-        class="grid h-7 w-7 place-items-center rounded-[2px] bg-band font-mono text-[0.8125rem] leading-none font-bold text-on-band"
-      >
-        B
-      </span>
+      <LogoMark class="h-7 w-7 shrink-0" />
       <span class="font-display text-[1.5rem] leading-none font-bold tracking-[-0.02em] text-ink">
         Blackbook
       </span>

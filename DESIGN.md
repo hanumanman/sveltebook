@@ -301,7 +301,7 @@ Motion is state-only: fields and buttons transition colour and border in 160ms e
 
 ### Navigation
 
-The sticky top bar is 64px tall, card-stock fill, 1px hairline bottom. The wordmark pairs a 28px navy square with a mono "B" beside a 24px Source Serif 4 bold "Blackbook" wordmark. Nav items use Archivo 13px medium, soft-ink default, ink hover, and action colour with a 1px underline and `aria-current="page"` when active. Catalog hides below `sm`; Upload shows its Lucide icon alone below `sm`; theme toggle is a 36px icon button; Sign in is a small outlined action with a Lucide LogIn icon; signed-in users show a 32px manila avatar tile, first name from `md`, and a ghost logout button with a Lucide LogOut icon. The footer mirrors the bar with a compact brand block, Catalog/Upload links, and copyright.
+The sticky top bar is 64px tall, card-stock fill, 1px hairline bottom. The wordmark pairs a 28px navy page mark (clipped top-right corner, manila fold, paper-white B) beside a 24px Source Serif 4 bold "Blackbook" wordmark. Nav items use Archivo 13px medium, soft-ink default, ink hover, and action colour with a 1px underline and `aria-current="page"` when active. Catalog hides below `sm`; Upload shows its Lucide icon alone below `sm`; theme toggle is a 36px icon button; Sign in is a small outlined action with a Lucide LogIn icon; signed-in users show a 32px manila avatar tile, first name from `md`, and a ghost logout button with a Lucide LogOut icon. The footer mirrors the bar with a compact brand block, Catalog/Upload links, and copyright.
 
 ### Progress Display
 
