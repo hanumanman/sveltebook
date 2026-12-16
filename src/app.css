@@ -114,15 +114,7 @@
   --color-on-band-muted: #cbd9e6;
 
   --color-stamp: #2f5f8b;
-  --color-stamp-deep: #244b70;
-  --color-read: #32628f;
-  --color-read-text: #fbf8ef;
-  --color-cell: #fdfbf6;
-  --color-cell-border: #c9c2b2;
-  --color-cell-text: #6e6a60;
   --color-due: #b23a2e;
-  --color-due-bg: #fffaf1;
-  --color-due-border: #b23a2e;
   --color-error: #a52f24;
   --color-error-bg: #f6e4df;
   --color-success: #2d6a4f;
@@ -156,15 +148,7 @@
   --color-on-band-muted: #b7c9da;
 
   --color-stamp: #8ab6de;
-  --color-stamp-deep: #a5c9e9;
-  --color-read: #3a6c9b;
-  --color-read-text: #f6f9fc;
-  --color-cell: #15191c;
-  --color-cell-border: #404a53;
-  --color-cell-text: #8f989e;
   --color-due: #f08b7a;
-  --color-due-bg: #241917;
-  --color-due-border: #c96b5a;
   --color-error: #f08b7a;
   --color-error-bg: #2c1c19;
   --color-success: #7fc39d;

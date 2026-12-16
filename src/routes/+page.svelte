@@ -1,7 +1,6 @@
 <script lang="ts">
   import BookCover from '$lib/components/BookCover.svelte'
   import LinkButton from '$lib/components/LinkButton.svelte'
-  import StampProgress from '$lib/components/StampProgress.svelte'
   import { cn } from '$lib/utils'
   import { ArrowRight, BookOpen, LogIn, Search, X } from 'lucide-svelte'
   import { flip } from 'svelte/animate'
@@ -161,20 +160,14 @@
             <span lang="vi">{resume.last_chapter_name ?? 'Untitled chapter'}</span>
           </p>
 
-          <div class="mt-3.5">
-            <StampProgress
-              value={resumeChapter}
-              max={resumeChapters}
-              label="Progress in {resume.novel_name}"
-            />
-          </div>
           <div
-            class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[0.625rem] tracking-[0.04em]"
+            class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted"
           >
-            <span class="text-ink-muted">
-              <span class="font-medium text-due">Chapter {pad2(resumeChapter)}</span> is due back
+            <span>
+              <span class="font-medium text-due">Chapter {pad2(resumeChapter)}</span> of
+              {resumeChapters}
             </span>
-            <span class="text-ink-muted">{resumeLeft} chapters left</span>
+            <span>{resumeLeft} chapters left</span>
           </div>
 
           <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">

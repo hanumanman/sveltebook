@@ -96,7 +96,7 @@
       },
       "stamp": {
         "role": "primary",
-        "displayName": "Stamp Blue",
+        "displayName": "Index Blue",
         "canonical": "#2f5f8b",
         "tonalRamp": [
           "#0d1d2c",
@@ -107,21 +107,6 @@
           "#78a1c6",
           "#a9c5de",
           "#d7e6f2"
-        ]
-      },
-      "read": {
-        "role": "primary",
-        "displayName": "Read Fill",
-        "canonical": "#32628f",
-        "tonalRamp": [
-          "#0e1e2e",
-          "#18334b",
-          "#244a6c",
-          "#32628f",
-          "#5082b2",
-          "#7da4ca",
-          "#aec8e0",
-          "#d9e7f4"
         ]
       },
       "due": {
@@ -198,11 +183,6 @@
         "purpose": "Reading toolbar button colour and background."
       },
       {
-        "name": "stamp-transition",
-        "value": "200ms ease",
-        "purpose": "Date-Due Grid cells and the window progress rail."
-      },
-      {
         "name": "cover-lift",
         "value": "200ms ease",
         "purpose": "2px hover lift on catalog covers."
@@ -269,12 +249,12 @@
       "css": ".ds-chip { display: inline-flex; align-items: center; padding: 3px 7px; border: 1px solid #b3b0a5; border-radius: 2px; background: transparent; color: #4d5b63; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.25; text-transform: uppercase; white-space: nowrap; }"
     },
     {
-      "name": "Reader's Card with Date-Due Grid",
+      "name": "Reader's Card",
       "kind": "card",
       "refersTo": "reader-card",
-      "description": "Signature resume card: navy strip, serif title, and a 17-column Date-Due Grid.",
-      "html": "<aside class=\"ds-card\"><div class=\"ds-card-head\"><span>Reader’s Card</span><span>No. 01 / 34 chapters</span></div><div class=\"ds-card-body\"><h3>Mùa nước nổi ở Cà Mau</h3><p class=\"ds-chapter\">Chapter 07 · Ngọn đèn bên bến cũ</p><div class=\"ds-stamps\" aria-label=\"7 of 34 chapters stamped\"><span class=\"read\">1</span><span class=\"read\">2</span><span class=\"read\">3</span><span class=\"read\">4</span><span class=\"read\">5</span><span class=\"read\">6</span><span class=\"due\">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span><span>32</span><span>33</span><span>34</span></div><div class=\"ds-note\"><span><b>Chapter 07</b> is due back</span><span>27 chapters left</span></div><button class=\"ds-resume\">Resume chapter 07</button></div></aside>",
-      "css": ".ds-card { width: 360px; max-width: 100%; overflow: hidden; border: 1px solid #b3b0a5; border-radius: 2px; background: #fbf8ef; color: #1e2830; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-card-head { display: flex; justify-content: space-between; gap: 16px; padding: 10px 18px 9px; background: #213b57; color: #fbf8ef; font-family: \"Roboto Mono\", ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; } .ds-card-head span:last-child { color: #cbd9e6; letter-spacing: 0.04em; } .ds-card-body { padding: 15px 18px 18px; } .ds-card-body h3 { margin: 0; font-family: \"Source Serif 4\", Georgia, serif; font-size: 25px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; } .ds-chapter { margin: 4px 0 0; font-family: \"Source Serif 4\", Georgia, serif; font-size: 14px; color: #4d5b63; } .ds-stamps { display: grid; grid-template-columns: repeat(17, minmax(0, 1.5rem)); gap: 4px; margin-top: 14px; } .ds-stamps span { display: grid; place-items: center; height: 18px; border: 1px solid #c9c2b2; border-radius: 1px; background: #fdfbf6; color: #6e6a60; font-family: \"Roboto Mono\", ui-monospace, monospace; font-size: 8px; font-weight: 500; } .ds-stamps .read { background: #32628f; border-color: #32628f; color: #fbf8ef; } .ds-stamps .due { border: 2px solid #b23a2e; background: #fffaf1; color: #b23a2e; font-weight: 700; } .ds-note { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-family: \"Roboto Mono\", ui-monospace, monospace; font-size: 10px; color: #5c686e; } .ds-note b { color: #b23a2e; font-weight: 500; } .ds-resume { margin-top: 14px; min-height: 40px; padding: 8px 13px; border: 1px solid #213b57; border-radius: 2px; background: #213b57; color: #fbf8ef; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; } .ds-resume:hover { background: #192f46; }"
+      "description": "Resume card: navy strip, serif title, plain chapter count, and a Resume action. No progress graphic.",
+      "html": "<aside class=\"ds-card\"><div class=\"ds-card-head\"><span>Reader’s Card</span><span>No. 01 / 34 chapters</span></div><div class=\"ds-card-body\"><h3>Mùa nước nổi ở Cà Mau</h3><p class=\"ds-chapter\">Chapter 07 · Ngọn đèn bên bến cũ</p><div class=\"ds-note\"><span><b>Chapter 07</b> of 34</span><span>27 chapters left</span></div><button class=\"ds-resume\">Resume chapter 07</button></div></aside>",
+      "css": ".ds-card { width: 360px; max-width: 100%; overflow: hidden; border: 1px solid #b3b0a5; border-radius: 2px; background: #fbf8ef; color: #1e2830; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; } .ds-card-head { display: flex; justify-content: space-between; gap: 16px; padding: 10px 18px 9px; background: #213b57; color: #fbf8ef; font-family: \"Roboto Mono\", ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; } .ds-card-head span:last-child { color: #cbd9e6; letter-spacing: 0.04em; } .ds-card-body { padding: 15px 18px 18px; } .ds-card-body h3 { margin: 0; font-family: \"Source Serif 4\", Georgia, serif; font-size: 25px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; } .ds-chapter { margin: 4px 0 0; font-family: \"Source Serif 4\", Georgia, serif; font-size: 14px; color: #4d5b63; } .ds-note { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-family: \"Roboto Mono\", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.04em; color: #5c686e; text-transform: uppercase; } .ds-note b { color: #b23a2e; font-weight: 500; } .ds-resume { margin-top: 14px; min-height: 40px; padding: 8px 13px; border: 1px solid #213b57; border-radius: 2px; background: #213b57; color: #fbf8ef; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; } .ds-resume:hover { background: #192f46; }"
     },
     {
       "name": "Top Navigation Bar",
@@ -295,23 +275,23 @@
   ],
   "narrative": {
     "northStar": "The Circulation Card Reading Desk",
-    "overview": "Blackbook presents serialized fiction as a calm library desk. A quiet grey field carries off-white card stock, navy structure, stamped numerals, and one serif voice for titles and prose. The interface stays orderly and flat: hairline rules separate regions, and reading progress is kept like a due-date card instead of a dashboard chart. Light and dark themes share the same geometry, while the chapter sheet keeps its own stored reading theme.",
+    "overview": "Blackbook presents serialized fiction as a calm library desk. A quiet grey field carries off-white card stock, navy structure, mono counts, and one serif voice for titles and prose. The interface stays orderly and flat: hairline rules separate regions, and reading progress is plain text instead of a dashboard chart. Light and dark themes share the same geometry, while the chapter sheet keeps its own stored reading theme and carries no progress display.",
     "keyCharacteristics": [
-      "Quiet grey field, card stock, manila stock, navy structure, stamp blue read state, and due red current state.",
-      "Source Serif 4 titles and prose, Archivo UI labels, Roboto Mono stamped figures and counts.",
+      "Quiet grey field, card stock, manila stock, navy structure, index blue links and focus, and due red current-chapter text.",
+      "Source Serif 4 titles and prose, Archivo UI labels, Roboto Mono figures and counts.",
       "One-pixel hairlines, 2px corners, flat surfaces with no shadows, gradients, glass, or blur.",
-      "The Date-Due Grid: read cells fill stamp blue, the current chapter is a red due stamp, unread cells stay empty.",
-      "Light and dark themes share geometry; the chapter sheet keeps its own stored reading theme."
+      "Plain mono chapter counts on catalog and novel cards only: current chapter in due red, total and remaining chapters in muted ink.",
+      "Light and dark themes share geometry; the chapter sheet keeps its own stored reading theme and shows no progress graphic."
     ],
     "rules": [
       {
-        "name": "The Date-Due Rule",
-        "body": "Reading progress uses the Date-Due Grid; read cells fill stamp blue, the current chapter takes the red due stamp, unread cells stay empty hairline boxes.",
+        "name": "The Plain Count Rule",
+        "body": "Reading progress uses plain text only: chapter count and chapters left in muted mono, current chapter in due red. Do not add a grid, progress bar, or ring. The chapter reader header carries no progress display at all.",
         "section": "colors"
       },
       {
         "name": "The Single Active Overlay Rule",
-        "body": "Blue and red carry reading state only; they never decorate covers, cards, or page fills outside their job.",
+        "body": "Blue and red carry state: links, current chapter, and errors. They never decorate covers, cards, or page fills outside their job.",
         "section": "colors"
       },
       {
@@ -341,18 +321,18 @@
       }
     ],
     "dos": [
-      "Do keep the quiet grey field, card stock, manila stock, navy structure, stamp blue read state, and due red current state.",
-      "Do use the Date-Due Grid for reading progress on catalog, novel, and reader surfaces, with windowed mode for serials over 34 chapters.",
-      "Do set titles, covers, and prose in Source Serif 4, UI and controls in Archivo, and stamped numerals in Roboto Mono.",
+      "Do keep the quiet grey field, card stock, manila stock, navy structure, index blue links and focus, and due red current-chapter text.",
+      "Do show reading progress as plain mono chapter counts on the catalog and novel cards only.",
+      "Do set titles, covers, and prose in Source Serif 4, UI and controls in Archivo, and numerals and counts in Roboto Mono.",
       "Do support light and dark themes with the documented token remap and keep the chapter sheet theme independent.",
       "Do keep search, Resume, and Next chapter as the first actions and reader prose at a 68ch maximum measure."
     ],
     "donts": [
       "Don’t add box shadows, gradients, glass panels, backdrop blur, hard offset shadows, or blurred controls.",
       "Don’t use pill-shaped controls, chips, or radii larger than 2px.",
-      "Don’t introduce another accent colour; blue and red carry reading state and manila stays an accent surface.",
-      "Don’t replace the Date-Due Grid with a generic progress ring or pill bar.",
-      "Don’t set long-form prose in Archivo or stamped mono labels in Source Serif 4.",
+      "Don’t add a grid, progress bar, or ring to any page; do not display progress in the chapter reader header.",
+      "Don’t introduce another accent colour; blue and red carry state and manila stays an accent surface.",
+      "Don’t set long-form prose in Archivo or mono labels in Source Serif 4.",
       "Don’t override reader theme custom properties with fixed global colours inside the chapter sheet."
     ]
   }

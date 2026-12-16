@@ -1,6 +1,5 @@
 <script lang="ts">
   import { preloadData } from '$app/navigation'
-  import StampProgress from '$lib/components/StampProgress.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
   import {
     ArrowLeft,
@@ -312,41 +311,24 @@
         class="border-b px-5 pt-6 pb-5 sm:px-10 sm:pt-8 sm:pb-6"
         style="border-color: var(--reader-rule);"
       >
-        <div
-          class="mx-auto flex max-w-[68ch] flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <div class="min-w-0">
-            <p lang="vi" class="reader-note">{novelName}</p>
-            <div class="mt-2.5 flex items-end gap-4">
-              <span
-                aria-hidden="true"
-                class="font-display text-[3.5rem] leading-[0.78] font-semibold tracking-[-0.04em] sm:text-[4rem]"
+        <div class="mx-auto max-w-[68ch]">
+          <p lang="vi" class="reader-note">{novelName}</p>
+          <div class="mt-2.5 flex items-end gap-4">
+            <span
+              aria-hidden="true"
+              class="font-display text-[3.5rem] leading-[0.78] font-semibold tracking-[-0.04em] sm:text-[4rem]"
+            >
+              {pad2(chapter_number)}
+            </span>
+            <div class="min-w-0 pb-0.5">
+              <p class="reader-note">Chapter {pad2(chapter_number)}</p>
+              <h1
+                lang="vi"
+                class="mt-1 font-display text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.875rem]"
               >
-                {pad2(chapter_number)}
-              </span>
-              <div class="min-w-0 pb-0.5">
-                <p class="reader-note">Chapter {pad2(chapter_number)}</p>
-                <h1
-                  lang="vi"
-                  class="mt-1 font-display text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.875rem]"
-                >
-                  {chapter_name}
-                </h1>
-              </div>
+                {chapter_name}
+              </h1>
             </div>
-          </div>
-
-          <div class="w-full shrink-0 sm:w-56">
-            <StampProgress
-              value={chapter_number}
-              max={Number(data.chapter_count)}
-              compact={true}
-              tone="reader"
-              label={`Chapter ${chapter_number} of ${data.chapter_count}`}
-            />
-            <p class="reader-note mt-1.5 text-right tabular-nums">
-              {pad2(chapter_number)} / {pad2(data.chapter_count)}
-            </p>
           </div>
         </div>
       </header>

@@ -20,15 +20,7 @@ colors:
   on-band: '#fbf8ef'
   on-band-muted: '#cbd9e6'
   stamp: '#2f5f8b'
-  stamp-deep: '#244b70'
-  read: '#32628f'
-  read-text: '#fbf8ef'
-  cell: '#fdfbf6'
-  cell-border: '#c9c2b2'
-  cell-text: '#6e6a60'
   due: '#b23a2e'
-  due-bg: '#fffaf1'
-  due-border: '#b23a2e'
   error: '#a52f24'
   error-bg: '#f6e4df'
   success: '#2d6a4f'
@@ -147,24 +139,6 @@ components:
     backgroundColor: '{colors.band}'
     textColor: '{colors.on-band}'
     typography: '{typography.mono}'
-  stamp-cell:
-    backgroundColor: '{colors.cell}'
-    textColor: '{colors.cell-text}'
-    typography: '{typography.mono}'
-    rounded: '{rounded.sm}'
-    height: '18px'
-  stamp-cell-read:
-    backgroundColor: '{colors.read}'
-    textColor: '{colors.read-text}'
-    typography: '{typography.mono}'
-    rounded: '{rounded.sm}'
-    height: '18px'
-  stamp-cell-due:
-    backgroundColor: '{colors.due-bg}'
-    textColor: '{colors.due}'
-    typography: '{typography.mono}'
-    rounded: '{rounded.sm}'
-    height: '18px'
   genre-chip:
     backgroundColor: 'transparent'
     textColor: '{colors.ink-soft}'
@@ -192,31 +166,30 @@ components:
 
 **Creative North Star: "The Circulation Card Reading Desk"**
 
-Blackbook presents serialized fiction as a calm library desk. A quiet grey field carries off-white card stock, navy structure, stamped numerals, and one serif voice for titles and prose. The interface stays orderly and flat: hairline rules separate regions, and reading progress is kept like a due-date card instead of a dashboard chart. Loud covers and emotional decoration do not belong here; the palette earns its colour through reading state and hierarchy.
+Blackbook presents serialized fiction as a calm library desk. A quiet grey field carries off-white card stock, navy structure, mono counts, and one serif voice for titles and prose. The interface stays orderly and flat: hairline rules separate regions, and reading progress is plain text instead of a dashboard chart. Loud covers and emotional decoration do not belong here; the palette earns its colour through reading state and hierarchy.
 
-The catalog leads with direct search and a reader's card. The novel page joins metadata, the same card, and the chapter list. The chapter reader is a quiet sheet with its own stored theme, a compact stamp grid in the header, and Source Serif prose at a 68-character measure. Light and dark themes share the same geometry: the dark "night desk" remaps surfaces and ink while keeping the reader sheet's ten stored themes independent.
+The catalog leads with direct search and a reader's card. The novel page joins metadata, the same card, and the chapter list. The chapter reader is a quiet sheet with its own stored theme, chapter numeral and title in the header, and Source Serif prose at a 68-character measure; it carries no progress graphic. Light and dark themes share the same geometry: the dark "night desk" remaps surfaces and ink while keeping the reader sheet's ten stored themes independent.
 
 **Key Characteristics:**
 
-- Quiet grey field, card stock, manila stock, navy structure, stamp blue read state, and due red current state.
-- Source Serif 4 titles and prose, Archivo UI labels, Roboto Mono stamped figures and counts.
+- Quiet grey field, card stock, manila stock, navy structure, stamp blue links and focus, and due red current-chapter text.
+- Source Serif 4 titles and prose, Archivo UI labels, Roboto Mono figures and counts.
 - One-pixel hairlines, 2px corners, flat surfaces with no shadows, gradients, glass, or blur.
-- The Date-Due Grid: every chapter is one hairline cell, read cells fill stamp blue, the current chapter is a red due stamp, unread cells stay empty.
+- Reading progress appears only as plain chapter counts on the catalog and novel cards: current chapter in due red, total chapters and chapters left in muted mono.
 - Light and dark themes share geometry; the chapter sheet keeps its own stored reading theme.
 
 ## Colors
 
-The palette reads as a working library desk: neutral grey field, warm card stock, dark navy structure, one blue stamp, and one red due mark.
+The palette reads as a working library desk: neutral grey field, warm card stock, dark navy structure, one blue index mark, and one red current-chapter note.
 
 ### Primary
 
 - **Desk Navy** (`#213b57`): Primary actions, the reader's card header band, and the sticky reading toolbar. Hover deepens to `#192f46`; active deepens to `#132538`.
-- **Stamp Blue** (`#2f5f8b`): Read stamp cells, search highlights, latest-chapter numbers, search icon, and focus/selection accents. Deeper text use is `#244b70`.
-- **Due Red** (`#b23a2e`): The current chapter stamp, the "due back" phrase, current chapter markers, and error accents. It never fills a primary button.
+- **Index Blue** (`#2f5f8b`): Search highlights, latest-chapter numbers, search icon, link hover, and focus/selection accents.
+- **Due Red** (`#b23a2e`): The current chapter count on Reader's Cards, current chapter markers, and error accents. It never fills a primary button.
 
 ### Secondary
 
-- **Read Fill** (`#32628f`) and **Read Text** (`#fbf8ef`): Completed stamp cells in the Date-Due Grid.
 - **Manila Stock** (`#e9e0cb`): Featured cover fallback, genre/avatar tile, empty-state icon tile, and current-row highlight in the chapter list. It is an accent surface, not a page ground.
 
 ### Neutral
@@ -230,7 +203,7 @@ The palette reads as a working library desk: neutral grey field, warm card stock
 
 ### Dark Theme (Night Desk)
 
-`html[data-theme="dark"]` remaps the same token names: field `#101417`, sheet `#181c20`, stock `#1c2125`, manila `#2a2721`, ink `#e7e5de`, ink-soft `#b6bec3`, ink-muted `#939da3`, line `#2c3238`, line-strong `#47515a`, hover `#242b32`, action `#8fb3d9`, action-text `#0f171f`, band `#223a52`, on-band `#eef4fb`, on-band-muted `#b7c9da`, stamp `#8ab6de`, read `#3a6c9b`, cell `#15191c`, cell-border `#404a53`, due `#f08b7a`, due-bg `#241917`, due-border `#c96b5a`. Geometry, type, and the Date-Due Grid do not change between themes.
+`html[data-theme="dark"]` remaps the same token names: field `#101417`, sheet `#181c20`, stock `#1c2125`, manila `#2a2721`, ink `#e7e5de`, ink-soft `#b6bec3`, ink-muted `#939da3`, line `#2c3238`, line-strong `#47515a`, hover `#242b32`, action `#8fb3d9`, action-text `#0f171f`, band `#223a52`, on-band `#eef4fb`, on-band-muted `#b7c9da`, stamp `#8ab6de`, due `#f08b7a`. Geometry, type, and progress presentation do not change between themes.
 
 ### Reader Themes
 
@@ -238,9 +211,9 @@ The chapter sheet swaps its own `--reader-bg`, `--reader-fg`, `--reader-muted`, 
 
 ### Named Rules
 
-**The Date-Due Rule.** Reading progress uses the Date-Due Grid. Read cells fill stamp blue, the current chapter takes the red due stamp, unread cells stay empty hairline boxes, and no decorative progress ring or pill bar replaces it.
+**The Plain Count Rule.** Reading progress uses plain text only: chapter count and chapters left in muted mono, current chapter in due red. Do not add a grid, progress bar, or ring. The chapter reader header carries no progress display at all.
 
-**The Single Active Overlay Rule.** Blue and red carry reading state: read, current, resume, and search hits. They never decorate covers, cards, or page fills outside their job.
+**The Single Active Overlay Rule.** Blue and red carry state: links, current chapter, and errors. They never decorate covers, cards, or page fills outside their job.
 
 **The Night Desk Rule.** Dark theme remaps desk tokens only. The chapter sheet keeps the reader's stored theme, and both themes share identical structure and spacing.
 
@@ -260,7 +233,7 @@ The chapter sheet swaps its own `--reader-bg`, `--reader-fg`, `--reader-muted`, 
 - **Reading** (Source Serif 4, 400, 1.125rem default, line-height 1.65): Chapter prose at a 68ch maximum measure, adjustable from 14px to 28px and 1.2 to 2.4 line-height. A 3.05em serif drop cap opens the first paragraph in the reader accent.
 - **Body** (Archivo, 400, 0.9375rem, line-height 1.4): UI controls and forms; long descriptions and summaries use Source Serif 4 at 0.975rem to 1.0625rem.
 - **Label** (Archivo, 600, 0.6875rem, tracking 0.08em, uppercase): Buttons, form labels, and small actions.
-- **Mono** (Roboto Mono, 500, 0.625rem, tracking 0.08em, uppercase): `.meta-mono` labels, card header figures, stamp cells (8px numerals), and chapter counts. Small secondary text drops to 0.5625rem in dense lists.
+- **Mono** (Roboto Mono, 500, 0.625rem, tracking 0.08em, uppercase): `.meta-mono` labels, card header figures, and chapter counts. Small secondary text drops to 0.5625rem in dense lists.
 
 ### Named Rules
 
@@ -274,7 +247,7 @@ The app fills a minimum `100dvh` column on the quiet grey field. A sticky card-s
 
 - **Catalog:** On `lg` and above, a two-column opening grid places the headline and search left and the Reader's Card right in a 360px column (400px at `xl`, 40px/64px gap). The hero opens with a 10px mono summary rule ("Catalog · 12 serials / 24865 chapters"), then the serif h1, serif lead, search field, and hint. Below a 1px divider, the featured serial is a three-part row: 140px/148px cover, flexible copy, and a 236px Latest chapters column separated by a hairline at `lg`. The shelf is a 1/2/3-column grid of compact cover-plus-text rows. In search mode the Reader's Card hides and results replace the featured area.
 - **Novel:** A 260px/300px cover column sits beside the detail column, with a 48px gap at `lg` (32px at smaller widths) and a sticky cover at `top: 96px`. Detail content stacks title, byline, chips, About, Reader's Card, and the chapter section. Chapters use one column, then two at `md` with 40px gap; only the newest 20 show inline.
-- **Reader:** A 48px navy reading toolbar sticks at `top: 64px`. The chapter sheet is max 860px wide inside a max 1024px route container, with 12px/24px gutters and a 1px reader-rule border. The header uses a 68ch inner measure, with the large chapter numeral and title on the left and a compact 14rem stamp column on the right at `sm`. Prose sits inside a 68ch column with 20px/40px horizontal padding.
+- **Reader:** A 48px navy reading toolbar sticks at `top: 64px`. The chapter sheet is max 860px wide inside a max 1024px route container, with 12px/24px gutters and a 1px reader-rule border. The header uses a 68ch inner measure with the large chapter numeral, chapter label, and serif title only; no progress display appears in the reader. Prose sits inside a 68ch column with 20px/40px horizontal padding.
 - **Upload:** Centered 48rem column with the shared summary rule, serif heading, mode buttons, and one bordered card stock form at a time.
 - **Dialogs:** Max 720px wide (600px for the chapter list), max `calc(100dvh - 2rem)` tall, centered, with a 1px strong hairline border.
 
@@ -290,15 +263,15 @@ The system is flat. There are no box shadows, no gradients, no glass, and no bac
 
 ## Shapes
 
-Corners are squared: 2px on controls, fields, buttons, chips, cards, sheets, and dialogs; 1px on Date-Due Grid cells and search highlights. No pill buttons, pill chips, or pill inputs exist anywhere. Borders are 1px: hairline `--color-line` for dividers, strong hairline `--color-line-strong` for card and field outlines, ink for emphasis and ink buttons, reader rule inside the chapter sheet, and 2px only on the current due stamp cell. Covers keep a 2:3 aspect ratio. Focus rings are 2px outlines with a 2px offset: action navy on the desk, on-band paper inside the navy toolbar, and reader accent inside the chapter sheet.
+Corners are squared: 2px on controls, fields, buttons, chips, cards, sheets, and dialogs; 1px on search highlights. No pill buttons, pill chips, or pill inputs exist anywhere. Borders are 1px: hairline `--color-line` for dividers, strong hairline `--color-line-strong` for card and field outlines, ink for emphasis and ink buttons, and reader rule inside the chapter sheet. Covers keep a 2:3 aspect ratio. Focus rings are 2px outlines with a 2px offset: action navy on the desk, on-band paper inside the navy toolbar, and reader accent inside the chapter sheet.
 
 ### Named Rules
 
-**The Two-Pixel Corner Rule.** Controls, fields, buttons, chips, cards, sheets, and dialogs use 2px corners; cells and search hits use 1px. Do not add larger radii or pill shapes.
+**The Two-Pixel Corner Rule.** Controls, fields, buttons, chips, cards, sheets, and dialogs use 2px corners; search hits use 1px. Do not add larger radii or pill shapes.
 
 ## Components
 
-Motion is state-only: fields and buttons transition colour and border in 160ms ease; toolbar controls in 150ms; stamp cells and the window rail in 200ms; cover hover lifts 2px in 200ms; search results use a 180ms FLIP. Reduced-motion collapses all animation and transition durations to 0.01ms.
+Motion is state-only: fields and buttons transition colour and border in 160ms ease; toolbar controls in 150ms; cover hover lifts 2px in 200ms; search results use a 180ms FLIP. Reduced-motion collapses all animation and transition durations to 0.01ms.
 
 ### Buttons
 
@@ -323,16 +296,16 @@ Motion is state-only: fields and buttons transition colour and border in 160ms e
 
 ### Reader's Card / Containers
 
-- **Reader's Card:** A 2px-corner card stock sheet (`#fbf8ef` light) with a 1px strong hairline border and a navy header strip. The strip holds "Reader's Card" left and "No. 01 / 34 chapters" right in on-band mono; the body holds a serif novel title, "Chapter 07 · title", the Date-Due Grid, a due note in due red, and a primary Resume action with a quiet details link.
+- **Reader's Card:** A 2px-corner card stock sheet (`#fbf8ef` light) with a 1px strong hairline border and a navy header strip. The strip holds "Reader's Card" left and "No. 01 / 34 chapters" right in on-band mono; the body holds a serif novel title, "Chapter 07 · title", a plain mono count line ("Chapter 07 of 34" with the chapter number in due red, and "27 chapters left" right-aligned), and a primary Resume action with a quiet details link. It has no progress graphic.
 - **Other surfaces:** Sheets and dialogs use card-stock fills, 1px strong hairline borders, and 2px corners, with 16px to 24px internal padding. Cards sit flat on the field; no nested cards are used.
 
 ### Navigation
 
 The sticky top bar is 64px tall, card-stock fill, 1px hairline bottom. The wordmark pairs a 28px navy square with a mono "B" beside a 24px Source Serif 4 bold "Blackbook" wordmark. Nav items use Archivo 13px medium, soft-ink default, ink hover, and action colour with a 1px underline and `aria-current="page"` when active. Catalog hides below `sm`; Upload shows its Lucide icon alone below `sm`; theme toggle is a 36px icon button; Sign in is a small outlined action with a Lucide LogIn icon; signed-in users show a 32px manila avatar tile, first name from `md`, and a ghost logout button with a Lucide LogOut icon. The footer mirrors the bar with a compact brand block, Catalog/Upload links, and copyright.
 
-### Date-Due Grid (`StampProgress`, Signature)
+### Progress Display
 
-The signature component renders up to 34 chapter cells in a CSS grid: 17 columns x 2 rows for 18–34 cells, one row up to 17, and an adaptive split for fewer. For serials longer than 34 chapters it shows a moving 34-cell window around the current chapter with actual chapter numbers hidden when counts exceed two digits, plus a 2px (1px compact) overall progress rail above the grid. Read cells are filled read blue with read-text numerals; the current chapter is due-bg with a 2px due border and due numeral; unread cells are cell fill with a 1px cell-border. Cells cap at 1.5rem wide, 18px tall (12px compact), 1px corners, and 4px gaps (3px compact), switching to 16px/10px ceilings below 420px. The component uses the CSS variables `--stamp-read`, `--stamp-read-text`, `--stamp-due`, `--stamp-due-bg`, `--stamp-due-border`, `--stamp-cell`, `--stamp-cell-border`, `--stamp-cell-text`; the `reader` tone maps these to `--reader-fg`, `--reader-bg`, `--reader-accent`, `--reader-rule`, and `--reader-muted` inside the chapter sheet. It exposes `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext`, and an sr-only window range.
+Progress is plain text only, with no component or graphic. The catalog Reader's Card shows a mono line with "Chapter 07 of 34" on the left (chapter number in due red) and "27 chapters left" on the right. The novel page card repeats the same line beside the "Chapter 07 · title" line and the percent-read figure. The chapter reader header carries no progress display: it shows only the novel note, chapter numeral, chapter label, and chapter title. Progress stays accessible through the visible chapter counts; no grid, bar, or ring is drawn.
 
 ### BookCover
 
@@ -340,7 +313,7 @@ A 2:3 cover frame with 2px corners and a 1px strong hairline border. Fallback fi
 
 ### Chapter Reading Sheet
 
-- **Structure:** The reader page sets `--reader-bg`, `--reader-fg`, `--reader-muted`, `--reader-rule`, and `--reader-accent` inline from the selected page theme. The max 860px sheet uses a 1px reader-rule border, 2px corners, and the theme background. Its header stacks the novel note, a 56px/64px serif chapter numeral with padded chapter label and serif title, and a 14rem compact Date-Due Grid with "07 / 34" beneath. Chapter separators in infinite mode use 1px reader-rule rules. The 68ch Source Serif 4 body has a serif drop cap in the reader accent; the footer pairs Previous/Top with a primary Next chapter action.
+- **Structure:** The reader page sets `--reader-bg`, `--reader-fg`, `--reader-muted`, `--reader-rule`, and `--reader-accent` inline from the selected page theme. The max 860px sheet uses a 1px reader-rule border, 2px corners, and the theme background. Its header stacks the novel note, a 56px/64px serif chapter numeral with padded chapter label and serif title, and no progress display. Chapter separators in infinite mode use 1px reader-rule rules. The 68ch Source Serif 4 body has a serif drop cap in the reader accent; the footer pairs Previous/Top with a primary Next chapter action.
 - **Reader buttons (`reader-btn`):** 2px corners, 1px reader-fg border, transparent fill, uppercase Archivo labels, hover at 9% reader-fg wash; primary uses reader-fg fill with reader-bg text. The sticky reading toolbar (`toolbar-btn`) uses 32px-tall controls, 1px on-band/45% borders for text buttons, transparent borders for icon-only controls, and fills on-band with band-coloured text on hover. Focus outlines switch to on-band inside the toolbar and reader accent inside the sheet.
 
 ### Reading Settings Dialog
@@ -359,9 +332,9 @@ The upload route uses the shared summary rule and a 48rem centered column: serif
 
 ### Do:
 
-- **Do** keep the quiet grey field, card stock, manila stock, navy structure, stamp blue read state, and due red current state.
-- **Do** use the Date-Due Grid for reading progress on the catalog card, novel page, and chapter header; keep its windowed mode for serials over 34 chapters.
-- **Do** set titles, covers, and prose in Source Serif 4, UI and controls in Archivo, and stamped numerals and counts in Roboto Mono.
+- **Do** keep the quiet grey field, card stock, manila stock, navy structure, index blue links and focus, and due red current-chapter text.
+- **Do** show reading progress as plain mono chapter counts on the catalog and novel cards only.
+- **Do** set titles, covers, and prose in Source Serif 4, UI and controls in Archivo, and numerals and counts in Roboto Mono.
 - **Do** use 1px hairlines, 2px corners, flat surfaces, and space for hierarchy.
 - **Do** support both light and dark themes with the documented token remap; keep the chapter sheet's stored reader theme independent.
 - **Do** keep search, Resume, and Next chapter as the first actions on every route, and keep reader prose at a 68ch maximum measure.
@@ -370,9 +343,9 @@ The upload route uses the shared summary rule and a 48rem centered column: serif
 ### Don't:
 
 - **Don't** add box shadows, gradients, glass panels, backdrop blur, hard offset shadows, or blurred controls.
-- **Don't** use pill-shaped controls, chips, or radii larger than 2px (1px for cells and search hits).
-- **Don't** introduce another accent colour; blue and red carry reading state, and manila stays an accent surface.
-- **Don't** replace the Date-Due Grid with a generic progress ring or pill bar.
-- **Don't** set long-form prose in Archivo or stamped mono labels in Source Serif 4.
+- **Don't** use pill-shaped controls, chips, or radii larger than 2px (1px for search hits).
+- **Don't** introduce another accent colour; blue and red carry state, and manila stays an accent surface.
+- **Don't** add a grid, progress bar, or ring to any page; do not display progress in the chapter reader header.
+- **Don't** set long-form prose in Archivo or mono labels in Source Serif 4.
 - **Don't** override reader theme custom properties with fixed global colours inside the chapter sheet.
 - **Don't** add entrance choreography; motion stays state-only and brief.

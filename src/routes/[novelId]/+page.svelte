@@ -2,7 +2,6 @@
   import BookCover from '$lib/components/BookCover.svelte'
   import Button from '$lib/components/Button.svelte'
   import LinkButton from '$lib/components/LinkButton.svelte'
-  import StampProgress from '$lib/components/StampProgress.svelte'
   import { cn, readingPercent } from '$lib/utils'
   import { ArrowLeft, ArrowRight, List } from 'lucide-svelte'
 
@@ -145,18 +144,12 @@
               <span lang="vi">{progress.last_chapter_name ?? 'Untitled chapter'}</span>
             </p>
 
-            <div class="mt-3.5">
-              <StampProgress
-                value={progressChapter}
-                max={Number(chapter_count)}
-                label="Progress in {novel_name}"
-              />
-            </div>
             <div
-              class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted"
+              class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted"
             >
               <span>
-                <span class="font-medium text-due">Chapter {pad2(progressChapter)}</span> is due back
+                <span class="font-medium text-due">Chapter {pad2(progressChapter)}</span> of
+                {chapter_count}
               </span>
               <span>{chaptersLeft} chapters left</span>
             </div>
