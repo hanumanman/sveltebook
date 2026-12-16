@@ -1,6 +1,7 @@
 <script lang="ts">
   import { preloadData } from '$app/navigation'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
+  import { setLocalStorageItem } from '$lib/utils/localStorage'
   import {
     ArrowLeft,
     ChevronLeft,
@@ -47,6 +48,7 @@
     formData.set('lastChapterNumber', String(last_chapter_number ?? 0))
     formData.set('chapterName', progressChapterName)
     formData.set('chapterNumber', String(progressChapterNumber))
+    setLocalStorageItem('lastReadNovelId', novel_id)
 
     fetch(`/${novel_id}/${chapter_number}?/progress`, { method: 'POST', body: formData }).catch(
       (error) => console.error('Failed to save reading progress:', error)

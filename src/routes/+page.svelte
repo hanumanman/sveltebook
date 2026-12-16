@@ -2,6 +2,7 @@
   import BookCover from '$lib/components/BookCover.svelte'
   import LinkButton from '$lib/components/LinkButton.svelte'
   import { cn } from '$lib/utils'
+  import { getLocalStorageItem } from '$lib/utils/localStorage'
   import { ArrowRight, BookOpen, LogIn, Search, X } from 'lucide-svelte'
   import { flip } from 'svelte/animate'
 
@@ -13,12 +14,20 @@
   const latestChapters = $derived(data.latestChapters ?? [])
 
   let searchTerm = $state('')
+  let lastReadNovelId = $state<number | null>(null)
+
+  $effect(() => {
+    const stored = getLocalStorageItem<number | null>('lastReadNovelId', null, Number)
+    lastReadNovelId = stored !== null && !Number.isNaN(stored) ? stored : null
+  })
 
   const trimmedSearch = $derived(searchTerm.trim())
   const results = $derived(searchHomepage({ searchTerm, novels }))
   const featured = $derived(!trimmedSearch ? (results[0] ?? null) : null)
   const shelf = $derived(featured ? results.slice(1) : results)
-  const resume = $derived(data.progress[0] ?? null)
+  const resume = $derived(
+    data.progress.find((entry) => entry.novel_id === lastReadNovelId) ?? data.progress[0] ?? null
+  )
 
   const resumeChapters = $derived(resume ? Number(resume.chapter_count) : 0)
   const resumeChapter = $derived(resume ? Number(resume.last_chapter_number) : 0)

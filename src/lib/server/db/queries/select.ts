@@ -97,7 +97,7 @@ export async function getUserProgress(userId: number) {
     .from(progressTable)
     .innerJoin(novelsTable, eq(progressTable.novel_id, novelsTable.id))
     .where(eq(progressTable.user_id, userId))
-    .limit(3)
+    .orderBy(desc(progressTable.id))
 }
 
 export async function getChaptersList(novelId: number) {
