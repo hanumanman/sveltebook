@@ -11,13 +11,10 @@
         <p class="font-display text-[1.0625rem] leading-none font-semibold tracking-[-0.02em]">
           Blackbook
         </p>
-        <p class="mt-1.5 text-xs text-ink-muted">Serialized fiction for long reading sessions.</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-ink-soft">
-      <a href="/" class="transition-colors hover:text-stamp">Catalog</a>
-      <a href="/upload" class="transition-colors hover:text-stamp">Upload</a>
       <p class="text-ink-muted">
         © {new Date().getFullYear()} Blackbook. No rights reserved.
       </p>
