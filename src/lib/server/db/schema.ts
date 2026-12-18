@@ -76,3 +76,27 @@ export const progressTable = sqliteTable(
 
 export type TInsertProgress = typeof progressTable.$inferInsert
 export type TSelectProgress = typeof progressTable.$inferSelect
+
+export const chapterReadsTable = sqliteTable(
+  'chapter_reads',
+  {
+    id: integer('id').primaryKey(),
+    user_id: integer('user_id')
+      .notNull()
+      .references(() => usersTable.id),
+    novel_id: integer('novel_id')
+      .notNull()
+      .references(() => novelsTable.id),
+    chapter_number: integer('chapter_number').notNull()
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.novel_id, table.chapter_number],
+      foreignColumns: [chaptersTable.novel_id, chaptersTable.chapter_number]
+    }),
+    unique().on(table.user_id, table.novel_id, table.chapter_number)
+  ]
+)
+
+export type TInsertChapterRead = typeof chapterReadsTable.$inferInsert
+export type TSelectChapterRead = typeof chapterReadsTable.$inferSelect

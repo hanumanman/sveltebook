@@ -1,6 +1,6 @@
-import { saveProgress } from '$lib/server/db/queries/inserts'
+import { setCurrentChapter } from '$lib/server/db/queries/inserts'
 import { getChapter } from '$lib/server/db/queries/select'
-import { error } from '@sveltejs/kit'
+import { error, fail } from '@sveltejs/kit'
 
 import type { Actions, PageServerLoad } from './$types'
 
@@ -30,19 +30,28 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 
 export const actions: Actions = {
   progress: async (event) => {
-    const formData = await event.request.formData()
-    const lastChapterNumber = parseInt(formData.get('lastChapterNumber') as string)
-
-    const chapterName = formData.get('chapterName') as string
-    const chapterNumber = parseInt(formData.get('chapterNumber') as string)
-
-    if (lastChapterNumber >= chapterNumber) {
-      return
-    }
-    const novelId = parseInt(event.params.novelId)
     const userId = event.locals.user?.id
-    if (!isNaN(novelId) && !isNaN(chapterNumber) && userId) {
-      await saveProgress(userId, novelId, chapterNumber, chapterName)
+    if (!userId) {
+      return fail(401, { message: 'Sign in to save progress.' })
+    }
+
+    const formData = await event.request.formData()
+    const chapterNumber = parseInt(formData.get('chapterNumber') as string)
+    const novelId = parseInt(event.params.novelId)
+
+    if (isNaN(novelId) || isNaN(chapterNumber)) {
+      return fail(400, { message: 'Invalid chapter.' })
+    }
+
+    try {
+      await setCurrentChapter(userId, novelId, chapterNumber)
+      return { success: true }
+    } catch (saveError) {
+      console.error(saveError)
+      const notFound = saveError instanceof Error && saveError.message.includes('not found')
+      return fail(notFound ? 404 : 500, {
+        message: notFound ? 'Chapter not found.' : 'Could not save progress. Try again.'
+      })
     }
   }
 }

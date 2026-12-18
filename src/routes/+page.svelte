@@ -31,7 +31,8 @@
 
   const resumeChapters = $derived(resume ? Number(resume.chapter_count) : 0)
   const resumeChapter = $derived(resume ? Number(resume.last_chapter_number) : 0)
-  const resumeLeft = $derived(Math.max(0, resumeChapters - resumeChapter))
+  const resumeRead = $derived(resume ? Number(resume.read_count ?? 0) : 0)
+  const resumeLeft = $derived(Math.max(0, resumeChapters - resumeRead))
   const resumeNumber = $derived(
     resume ? novels.findIndex((novel) => novel.id === resume.novel_id) + 1 || 1 : 1
   )

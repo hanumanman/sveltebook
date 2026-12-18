@@ -1,8 +1,18 @@
 <script lang="ts">
+  import { invalidateAll } from '$app/navigation'
   import BookCover from '$lib/components/BookCover.svelte'
   import Button from '$lib/components/Button.svelte'
+  import ChapterRowControls from '$lib/components/ChapterRowControls.svelte'
   import LinkButton from '$lib/components/LinkButton.svelte'
+  import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn, readingPercent } from '$lib/utils'
+  import {
+    type BulkUndo,
+    SAVE_ERROR,
+    restoreReadRange,
+    saveChapterRead,
+    saveRangeRead
+  } from '$lib/utils/progress'
   import { ArrowLeft, ArrowRight, List } from 'lucide-svelte'
 
   import type { PageProps } from './$types'
@@ -19,6 +29,7 @@
     novel_image_link,
     novel_name
   } = $derived(novel)
+  const signedIn = $derived(Boolean(data.session))
 
   const genres = $derived(
     novel_genre
@@ -27,10 +38,27 @@
       .filter(Boolean)
   )
   const progressChapter = $derived(Number(progress?.last_chapter_number ?? 0))
-  const chaptersLeft = $derived(Math.max(0, Number(chapter_count) - progressChapter))
-  const percent = $derived(readingPercent(progressChapter, Number(chapter_count)))
+  const totalChapters = $derived(Number(chapter_count))
+  const allChapterNumbers = $derived(new Set(chapters.map((chapter) => chapter.chapter_number)))
+  let readNumbers = $derived([...data.readChapterNumbers])
+  const readCount = $derived(readNumbers.filter((number) => allChapterNumbers.has(number)).length)
+  const chaptersLeft = $derived(Math.max(0, totalChapters - readCount))
+  const percent = $derived(readingPercent(readCount, totalChapters))
   const displayedChapters = $derived(chapters.slice(0, 20))
   const hasChapters = $derived(chapter_count > 0)
+
+  let progressError = $state<string | null>(null)
+  let pendingChapters = $state<number[]>([])
+  let bulkPending = $state(false)
+  let undo = $state<BulkUndo | null>(null)
+  let undoPending = $state(false)
+
+  $effect(() => {
+    if (id) {
+      undo = null
+      progressError = null
+    }
+  })
 
   let openChapterListDialog = $state(false)
   function toggleChapterListDialog() {
@@ -39,6 +67,103 @@
 
   function pad2(value: number | string): string {
     return String(value).padStart(2, '0')
+  }
+
+  function setLocalRead(chapterNumber: number, isRead: boolean) {
+    const next = readNumbers.filter((number) => number !== chapterNumber)
+    if (isRead) next.push(chapterNumber)
+    next.sort((a, b) => a - b)
+    readNumbers = next
+  }
+
+  function setLocalRange(from: number, to: number, isRead: boolean) {
+    const next = readNumbers.filter((number) => number < from || number > to)
+    if (isRead) {
+      for (let number = from; number <= to; number += 1) next.push(number)
+    }
+    next.sort((a, b) => a - b)
+    readNumbers = next
+  }
+
+  function restoreLocalRange(from: number, to: number, previousReadNumbers: number[]) {
+    const next = readNumbers.filter((number) => number < from || number > to)
+    for (const number of previousReadNumbers) {
+      if (number >= from && number <= to && !next.includes(number)) next.push(number)
+    }
+    next.sort((a, b) => a - b)
+    readNumbers = next
+  }
+
+  async function toggleChapterRead(chapterNumber: number, isRead: boolean) {
+    if (!signedIn || bulkPending || pendingChapters.includes(chapterNumber)) return
+    const previous = readNumbers.includes(chapterNumber)
+    setLocalRead(chapterNumber, isRead)
+    pendingChapters = [...pendingChapters, chapterNumber]
+    try {
+      await saveChapterRead(id, chapterNumber, isRead)
+      progressError = null
+      try {
+        await invalidateAll()
+      } catch (error) {
+        console.error('Failed to refresh progress:', error)
+      }
+    } catch (error) {
+      console.error('Failed to save chapter progress:', error)
+      setLocalRead(chapterNumber, previous)
+      progressError = SAVE_ERROR
+    } finally {
+      pendingChapters = pendingChapters.filter((number) => number !== chapterNumber)
+    }
+  }
+
+  async function runBulkRead(from: number, to: number, isRead: boolean) {
+    if (!signedIn || bulkPending) return
+    const previousLocal = readNumbers.filter((number) => number >= from && number <= to)
+    undo = null
+    setLocalRange(from, to, isRead)
+    bulkPending = true
+    try {
+      const previousReadNumbers = await saveRangeRead(id, from, to, isRead)
+      undo = { from, to, isRead, previousReadNumbers }
+      progressError = null
+      try {
+        await invalidateAll()
+      } catch (error) {
+        console.error('Failed to refresh progress:', error)
+      }
+    } catch (error) {
+      console.error('Failed to save chapter range:', error)
+      restoreLocalRange(from, to, previousLocal)
+      progressError = SAVE_ERROR
+    } finally {
+      bulkPending = false
+    }
+  }
+
+  async function undoLastBulk() {
+    if (!undo || undoPending) return
+    const snapshot = undo
+    const currentLocal = readNumbers.filter(
+      (number) => number >= snapshot.from && number <= snapshot.to
+    )
+    restoreLocalRange(snapshot.from, snapshot.to, snapshot.previousReadNumbers)
+    undoPending = true
+    try {
+      await restoreReadRange(id, snapshot.from, snapshot.to, snapshot.previousReadNumbers)
+      undo = null
+      progressError = null
+      try {
+        await invalidateAll()
+      } catch (error) {
+        console.error('Failed to refresh progress:', error)
+      }
+    } catch (error) {
+      console.error('Failed to restore chapter range:', error)
+      restoreLocalRange(snapshot.from, snapshot.to, currentLocal)
+      progressError = SAVE_ERROR
+    } finally {
+      undoPending = false
+    }
   }
 </script>
 
@@ -137,7 +262,9 @@
               >
                 Continue reading
               </h2>
-              <span class="meta-mono text-ink-muted">{percent}% read</span>
+              <span class="meta-mono text-ink-muted">
+                {readCount} of {totalChapters} read · {percent}% read
+              </span>
             </div>
             <p class="mt-1 font-reading text-sm text-ink-soft">
               Chapter {pad2(progressChapter)} ·
@@ -244,42 +371,58 @@
       {/if}
     </div>
 
+    {#if progressError}
+      <p role="alert" class="mt-3 font-ui text-[13px] text-due">{progressError}</p>
+    {/if}
+    {#if undo}
+      <div class="mt-3">
+        <ProgressUndoStrip
+          from={undo.from}
+          to={undo.to}
+          isRead={undo.isRead}
+          pending={undoPending}
+          onUndo={undoLastBulk}
+        />
+      </div>
+    {/if}
+
     {#if chapters.length > 0}
       <div class="mt-4 grid grid-cols-1 gap-x-10 md:grid-cols-2">
         {#each displayedChapters as chapter (chapter.id)}
           {@const isCurrent = progressChapter === chapter.chapter_number}
-          <a
-            href={`/${id}/${chapter.chapter_number}`}
-            class="group flex items-center gap-3 border-b border-line py-3 transition-colors"
-            aria-current={isCurrent ? 'page' : undefined}
-          >
-            <span
-              class={cn(
-                'w-8 shrink-0 font-mono text-[0.6875rem] font-medium tabular-nums transition-colors',
-                isCurrent ? 'text-due' : 'text-ink-muted group-hover:text-stamp'
-              )}
+          {@const isRead = readNumbers.includes(chapter.chapter_number)}
+          <div class="flex items-center gap-2 border-b border-line py-1.5">
+            <a
+              href={`/${id}/${chapter.chapter_number}`}
+              class="group flex min-w-0 flex-1 items-center gap-3 py-1 transition-colors"
+              aria-current={isCurrent ? 'page' : undefined}
             >
-              {pad2(chapter.chapter_number)}
-            </span>
-            <span
-              lang="vi"
-              class="min-w-0 flex-1 font-reading text-[0.9375rem] leading-snug text-ink transition-colors group-hover:text-stamp"
-            >
-              {chapter.chapter_name}
-            </span>
-            {#if isCurrent}
               <span
-                class="font-mono text-[0.5625rem] font-medium tracking-[0.08em] text-due uppercase"
+                class={cn(
+                  'w-8 shrink-0 font-mono text-[0.6875rem] font-medium tabular-nums transition-colors',
+                  isCurrent ? 'text-due' : 'text-ink-muted group-hover:text-stamp'
+                )}
               >
-                Current
+                {pad2(chapter.chapter_number)}
               </span>
-            {/if}
-            <ArrowRight
-              size={14}
-              class="hidden shrink-0 text-ink-muted transition-colors group-hover:text-stamp sm:block"
-              aria-hidden="true"
+              <span
+                lang="vi"
+                class="min-w-0 flex-1 font-reading text-[0.9375rem] leading-snug text-ink transition-colors group-hover:text-stamp"
+              >
+                {chapter.chapter_name}
+              </span>
+            </a>
+            <ChapterRowControls
+              chapterNumber={chapter.chapter_number}
+              lastChapterNumber={totalChapters}
+              {isRead}
+              {isCurrent}
+              {signedIn}
+              disabled={bulkPending || pendingChapters.includes(chapter.chapter_number)}
+              onToggleRead={toggleChapterRead}
+              onBulkRead={runBulkRead}
             />
-          </a>
+          </div>
         {/each}
       </div>
     {:else}
@@ -296,5 +439,15 @@
   open={openChapterListDialog}
   toggleDialogFn={toggleChapterListDialog}
   novelId={id}
-  currentChapterNumber={progress?.last_chapter_number || 1}
+  currentChapterNumber={progressChapter}
+  {signedIn}
+  readChapterNumbers={readNumbers}
+  {undo}
+  {undoPending}
+  error={progressError}
+  {pendingChapters}
+  {bulkPending}
+  onToggleRead={toggleChapterRead}
+  onBulkRead={runBulkRead}
+  onUndo={undoLastBulk}
 />

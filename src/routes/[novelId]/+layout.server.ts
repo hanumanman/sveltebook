@@ -1,4 +1,9 @@
-import { getNovelFromId, getProgress } from '$lib/server/db/queries/select'
+import {
+  getNovelFromId,
+  getProgress,
+  getReadChapterNumbers,
+  getReadCount
+} from '$lib/server/db/queries/select'
 import { error } from '@sveltejs/kit'
 
 import type { LayoutServerLoad } from './$types'
@@ -15,9 +20,13 @@ export const load: LayoutServerLoad = async ({ params, locals }) => {
 
   const userId = locals.user?.id
   if (!userId) {
-    return { novel, progress: null }
+    return { novel, progress: null, readChapterNumbers: [], readCount: 0 }
   }
 
-  const progress = await getProgress(novelId, userId)
-  return { novel, progress }
+  const [progress, readChapterNumbers, readCount] = await Promise.all([
+    getProgress(novelId, userId),
+    getReadChapterNumbers(userId, novelId),
+    getReadCount(userId, novelId)
+  ])
+  return { novel, progress, readChapterNumbers, readCount }
 }

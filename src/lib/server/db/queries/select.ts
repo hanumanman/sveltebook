@@ -1,7 +1,7 @@
 import { and, count, desc, eq, sql } from 'drizzle-orm'
 
 import { db } from '..'
-import { chaptersTable, novelsTable, progressTable, usersTable } from '../schema'
+import { chapterReadsTable, chaptersTable, novelsTable, progressTable, usersTable } from '../schema'
 import { type TSelectNovel } from '../schema'
 
 export interface INovel extends Omit<TSelectNovel, 'novel_genre'> {
@@ -92,7 +92,8 @@ export async function getUserProgress(userId: number) {
       novel_author: novelsTable.novel_author,
       novel_image_link: novelsTable.novel_image_link,
       novel_genre: novelsTable.novel_genre,
-      chapter_count: sql<number>`(select count(*) from chapters where chapters.novel_id = ${progressTable.novel_id})`
+      chapter_count: sql<number>`(select count(*) from chapters where chapters.novel_id = ${progressTable.novel_id})`,
+      read_count: sql<number>`(select count(*) from chapter_reads inner join chapters on chapters.novel_id = chapter_reads.novel_id and chapters.chapter_number = chapter_reads.chapter_number where chapter_reads.novel_id = ${progressTable.novel_id} and chapter_reads.user_id = ${userId})`
     })
     .from(progressTable)
     .innerJoin(novelsTable, eq(progressTable.novel_id, novelsTable.id))
@@ -110,4 +111,42 @@ export async function getChaptersList(novelId: number) {
     .from(chaptersTable)
     .where(eq(chaptersTable.novel_id, novelId))
     .orderBy(desc(chaptersTable.chapter_number))
+}
+
+export async function getReadChapterNumbers(userId: number, novelId: number) {
+  const rows = await db
+    .select({ chapter_number: chapterReadsTable.chapter_number })
+    .from(chapterReadsTable)
+    .innerJoin(
+      chaptersTable,
+      and(
+        eq(chaptersTable.novel_id, chapterReadsTable.novel_id),
+        eq(chaptersTable.chapter_number, chapterReadsTable.chapter_number)
+      )
+    )
+    .where(and(eq(chapterReadsTable.user_id, userId), eq(chapterReadsTable.novel_id, novelId)))
+    .orderBy(chapterReadsTable.chapter_number)
+
+  return rows.map((row) => row.chapter_number)
+}
+
+export async function getReadCount(userId: number, novelId: number) {
+  try {
+    const [row] = await db
+      .select({ count: count() })
+      .from(chapterReadsTable)
+      .innerJoin(
+        chaptersTable,
+        and(
+          eq(chaptersTable.novel_id, chapterReadsTable.novel_id),
+          eq(chaptersTable.chapter_number, chapterReadsTable.chapter_number)
+        )
+      )
+      .where(and(eq(chapterReadsTable.user_id, userId), eq(chapterReadsTable.novel_id, novelId)))
+
+    return Number(row?.count ?? 0)
+  } catch (error) {
+    console.error('Failed to read chapter count:', error)
+    throw new Error('Failed to read chapter count.')
+  }
 }

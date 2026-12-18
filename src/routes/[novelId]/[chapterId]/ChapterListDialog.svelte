@@ -1,46 +1,78 @@
 <script lang="ts">
   import { browser } from '$app/environment'
+  import ChapterRowControls from '$lib/components/ChapterRowControls.svelte'
+  import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn } from '$lib/utils'
-  import { ChevronRight, RefreshCw, Search, X } from 'lucide-svelte'
+  import { type BulkUndo } from '$lib/utils/progress'
+  import { RefreshCw, Search, X } from 'lucide-svelte'
 
   interface Props {
     open: boolean
     toggleDialogFn: () => void
     novelId: number
     currentChapterNumber: number
+    signedIn: boolean
+    readChapterNumbers: number[]
+    undo: BulkUndo | null
+    undoPending: boolean
+    error: string | null
+    pendingChapters: number[]
+    bulkPending: boolean
+    onToggleRead: (chapterNumber: number, isRead: boolean) => void
+    onBulkRead: (from: number, to: number, isRead: boolean) => void
+    onUndo: () => void
   }
 
-  let { open, toggleDialogFn, novelId, currentChapterNumber }: Props = $props()
+  let {
+    open,
+    toggleDialogFn,
+    novelId,
+    currentChapterNumber,
+    signedIn,
+    readChapterNumbers,
+    undo,
+    undoPending,
+    error,
+    pendingChapters,
+    bulkPending,
+    onToggleRead,
+    onBulkRead,
+    onUndo
+  }: Props = $props()
 
   let dialogEl: HTMLDialogElement | undefined = $state()
   let searchQuery = $state('')
   let chapters: { id: number; chapter_name: string; chapter_number: number }[] = $state([])
   let loading = $state(false)
   let loaded = $state(false)
-  let error = $state<string | null>(null)
+  let loadError = $state<string | null>(null)
+
+  const lastChapterNumber = $derived(
+    chapters.reduce((max, chapter) => Math.max(max, chapter.chapter_number), 0)
+  )
 
   async function fetchChapters() {
     loading = true
-    error = null
+    loadError = null
     try {
       const res = await fetch(`/api/novel/${novelId}/chapters`)
       if (!res.ok) throw new Error('Failed to load chapters')
       chapters = await res.json()
       loaded = true
     } catch (_error) {
-      error = 'Could not load the chapter list. Check your connection and try again.'
+      loadError = 'Could not load the chapter list. Check your connection and try again.'
     } finally {
       loading = false
     }
   }
 
   function retryFetch() {
-    error = null
+    loadError = null
     void fetchChapters()
   }
 
   $effect(() => {
-    if (open && !loaded && !loading && !error) {
+    if (open && !loaded && !loading && !loadError) {
       void fetchChapters()
     }
   })
@@ -158,9 +190,9 @@
             </div>
           {/each}
         </div>
-      {:else if error}
+      {:else if loadError}
         <div class="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-          <p class="font-reading text-[0.975rem] text-ink-soft">{error}</p>
+          <p class="font-reading text-[0.975rem] text-ink-soft">{loadError}</p>
           <button type="button" class="btn btn-secondary btn-sm mt-4" onclick={retryFetch}>
             <RefreshCw size={13} aria-hidden="true" />
             Try again
@@ -190,44 +222,68 @@
         <ul class="divide-y divide-line px-2 py-1">
           {#each filteredChapters as chapter (chapter.id)}
             {@const isCurrent = chapter.chapter_number === currentChapterNumber}
+            {@const isRead = readChapterNumbers.includes(chapter.chapter_number)}
             <li>
-              <a
-                href={`/${novelId}/${chapter.chapter_number}`}
+              <div
                 class={cn(
-                  'flex items-center gap-3 px-3 py-3 transition-colors',
+                  'flex items-center gap-2 rounded-[2px] px-3 py-2 transition-colors',
                   isCurrent ? 'bg-manila' : 'hover:bg-field'
                 )}
-                aria-current={isCurrent ? 'page' : undefined}
-                onclick={toggleDialogFn}
               >
-                <span
-                  class={cn(
-                    'w-8 shrink-0 text-right font-mono text-[0.6875rem] font-medium tabular-nums',
-                    isCurrent ? 'text-due' : 'text-ink-muted'
-                  )}
+                <a
+                  href={`/${novelId}/${chapter.chapter_number}`}
+                  class="flex min-w-0 flex-1 items-center gap-3 py-1"
+                  aria-current={isCurrent ? 'page' : undefined}
+                  onclick={toggleDialogFn}
                 >
-                  {String(chapter.chapter_number).padStart(2, '0')}
-                </span>
-                <span
-                  lang="vi"
-                  class="min-w-0 flex-1 truncate font-reading text-sm text-ink sm:text-[0.9375rem]"
-                >
-                  {chapter.chapter_name}
-                </span>
-                {#if isCurrent}
                   <span
-                    class="shrink-0 font-mono text-[0.5625rem] font-medium tracking-[0.08em] text-due uppercase"
+                    class={cn(
+                      'w-8 shrink-0 text-right font-mono text-[0.6875rem] font-medium tabular-nums',
+                      isCurrent ? 'text-due' : 'text-ink-muted'
+                    )}
                   >
-                    Current
+                    {String(chapter.chapter_number).padStart(2, '0')}
                   </span>
-                {/if}
-                <ChevronRight size={15} class="shrink-0 text-ink-muted" aria-hidden="true" />
-              </a>
+                  <span
+                    lang="vi"
+                    class="min-w-0 flex-1 truncate font-reading text-sm text-ink sm:text-[0.9375rem]"
+                  >
+                    {chapter.chapter_name}
+                  </span>
+                </a>
+                <ChapterRowControls
+                  chapterNumber={chapter.chapter_number}
+                  {lastChapterNumber}
+                  {isRead}
+                  {isCurrent}
+                  {signedIn}
+                  disabled={bulkPending || pendingChapters.includes(chapter.chapter_number)}
+                  {onToggleRead}
+                  {onBulkRead}
+                />
+              </div>
             </li>
           {/each}
         </ul>
       {/if}
     </div>
+
+    {#if error || undo}
+      <div class="space-y-2 border-t border-line px-5 py-3">
+        {#if error}
+          <p role="alert" class="font-ui text-[13px] text-due">{error}</p>
+        {/if}
+        {#if undo}
+          <ProgressUndoStrip
+            from={undo.from}
+            to={undo.to}
+            isRead={undo.isRead}
+            pending={undoPending}
+            {onUndo}
+          />
+        {/if}
+      </div>
+    {/if}
 
     {#if loaded && chapters.length > 0}
       <div class="border-t border-line px-5 py-3">
