@@ -467,8 +467,85 @@
   }
 
   .reader-sheet {
+    --reader-bg: #f6f1e6;
+    --reader-fg: #1b1c18;
+    --reader-muted: #5f594d;
+    --reader-rule: #d6ccb9;
+    --reader-accent: #b8321d;
     color: var(--reader-fg);
     background-color: var(--reader-bg);
+  }
+
+  :root[data-reader-theme='dark'] .reader-sheet {
+    --reader-bg: #141513;
+    --reader-fg: #e9e5da;
+    --reader-muted: #a8a498;
+    --reader-rule: #34362f;
+    --reader-accent: #f58a6c;
+  }
+
+  :root[data-reader-theme='night'] .reader-sheet {
+    --reader-bg: #16232f;
+    --reader-fg: #e2eaf0;
+    --reader-muted: #a3b5c4;
+    --reader-rule: #2c4052;
+    --reader-accent: #ff967a;
+  }
+
+  :root[data-reader-theme='amber'] .reader-sheet {
+    --reader-bg: #282218;
+    --reader-fg: #f0e2c4;
+    --reader-muted: #c2b08d;
+    --reader-rule: #4b3d28;
+    --reader-accent: #f3a34a;
+  }
+
+  :root[data-reader-theme='twilight'] .reader-sheet {
+    --reader-bg: #1c1e2f;
+    --reader-fg: #d8def8;
+    --reader-muted: #a8afd4;
+    --reader-rule: #373d60;
+    --reader-accent: #a6b2ff;
+  }
+
+  :root[data-reader-theme='sepia'] .reader-sheet {
+    --reader-bg: #efe2c9;
+    --reader-fg: #3b2c1e;
+    --reader-muted: #6b5842;
+    --reader-rule: #d4c1a2;
+    --reader-accent: #a3311c;
+  }
+
+  :root[data-reader-theme='mint'] .reader-sheet {
+    --reader-bg: #e9f2ea;
+    --reader-fg: #1d3a2d;
+    --reader-muted: #516b5d;
+    --reader-rule: #bfd4c4;
+    --reader-accent: #1f6a4a;
+  }
+
+  :root[data-reader-theme='lavender'] .reader-sheet {
+    --reader-bg: #f0ebfa;
+    --reader-fg: #34284e;
+    --reader-muted: #695c83;
+    --reader-rule: #d2c7e5;
+    --reader-accent: #5f45a0;
+  }
+
+  :root[data-reader-theme='sand'] .reader-sheet {
+    --reader-bg: #f2ecdf;
+    --reader-fg: #3d3324;
+    --reader-muted: #6f624e;
+    --reader-rule: #d7cab2;
+    --reader-accent: #8f5210;
+  }
+
+  :root[data-reader-theme='eink'] .reader-sheet {
+    --reader-bg: #fbfbf7;
+    --reader-fg: #22231f;
+    --reader-muted: #5f6159;
+    --reader-rule: #d3d4cb;
+    --reader-accent: #22231f;
   }
 
   .reader-sheet :focus-visible {

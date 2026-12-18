@@ -21,6 +21,14 @@
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', dark ? '#101417' : '#f3f2ee')
+        try {
+          const settings = JSON.parse(localStorage.getItem('pageSettings') || 'null')
+          if (settings && typeof settings.theme === 'string') {
+            document.documentElement.dataset.readerTheme = settings.theme
+          }
+        } catch {
+          // Keep the default reader theme.
+        }
       })()
     </script>
     %sveltekit.head%

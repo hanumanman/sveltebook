@@ -27,7 +27,7 @@
   import type { PageProps } from './$types'
   import ChapterListDialog from './ChapterListDialog.svelte'
   import PageSettingsDialog from './PageSettingsDialog.svelte'
-  import { pageSettings, themes } from './pageSettings.svelte'
+  import { pageSettings } from './pageSettings.svelte'
 
   let { data }: PageProps = $props()
   const { chapter_content, chapter_name, chapter_number, novel_id } = $derived(data.chapter)
@@ -43,7 +43,9 @@
       chapter_content
     return sample.trim().slice(0, 240)
   })
-  const theme = $derived(themes[pageSettings.theme] ?? themes.default)
+  $effect(() => {
+    document.documentElement.dataset.readerTheme = pageSettings.theme
+  })
 
   const hasNextChapter = $derived(chapter_number < data.chapter_count)
   const hasPrevChapter = $derived(prevChapter > 0)
@@ -453,10 +455,7 @@
   onUndo={undoLastBulk}
 />
 
-<div
-  class="reader-page min-h-screen bg-field pb-12"
-  style="--reader-bg: {theme.background}; --reader-fg: {theme.color}; --reader-muted: {theme.muted}; --reader-rule: {theme.rule}; --reader-accent: {theme.accent};"
->
+<div class="reader-page min-h-screen bg-field pb-12">
   <div class="sticky top-16 z-30 border-b border-line bg-band text-on-band">
     <div
       class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-1 px-2 sm:gap-2 sm:px-4 lg:px-6"
