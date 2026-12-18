@@ -7,6 +7,89 @@ export interface BulkUndo {
 
 export const SAVE_ERROR = 'Could not save progress. Try again.'
 
+interface ChapterReadQueueOptions<T> {
+  save: (chapterNumber: number, isRead: boolean) => Promise<void>
+  onPendingChange: (pending: boolean) => void
+  onRollback: (chapterNumber: number, isRead: boolean) => void
+  onSaved?: (context: T) => void
+  onError?: (context: T) => void
+}
+
+interface ChapterReadQueueState<T> {
+  saved: boolean
+  desired: boolean
+  running: boolean
+  context: T | undefined
+}
+
+export function createChapterReadQueue<T = undefined>({
+  save,
+  onPendingChange,
+  onRollback,
+  onSaved,
+  onError
+}: ChapterReadQueueOptions<T>) {
+  const states = new Map<number, ChapterReadQueueState<T>>()
+  let idleWaiters: Array<() => void> = []
+
+  function resolveIdle() {
+    if (states.size > 0) return
+    for (const resolve of idleWaiters) resolve()
+    idleWaiters = []
+  }
+
+  function toggle(chapterNumber: number, isRead: boolean, currentIsRead: boolean, context?: T) {
+    if (isRead === currentIsRead) return
+
+    let state = states.get(chapterNumber)
+    if (!state) {
+      state = { saved: currentIsRead, desired: isRead, running: false, context }
+      states.set(chapterNumber, state)
+      onPendingChange(true)
+    } else {
+      state.desired = isRead
+      state.context = context
+    }
+
+    if (state.running) return
+    state.running = true
+
+    void (async () => {
+      try {
+        while (state.desired !== state.saved) {
+          const target = state.desired
+          try {
+            await save(chapterNumber, target)
+            state.saved = target
+            onSaved?.(state.context as T)
+          } catch (error) {
+            console.error('Failed to save chapter progress:', error)
+            if (state.desired === target) {
+              onRollback(chapterNumber, state.saved)
+              onError?.(state.context as T)
+              break
+            }
+          }
+        }
+      } finally {
+        state.running = false
+        states.delete(chapterNumber)
+        if (states.size === 0) onPendingChange(false)
+        resolveIdle()
+      }
+    })()
+  }
+
+  function whenIdle() {
+    if (states.size === 0) return Promise.resolve()
+    return new Promise<void>((resolve) => {
+      idleWaiters.push(resolve)
+    })
+  }
+
+  return { toggle, whenIdle }
+}
+
 async function postProgress(novelId: number, payload: Record<string, unknown>) {
   let response: Response
   try {

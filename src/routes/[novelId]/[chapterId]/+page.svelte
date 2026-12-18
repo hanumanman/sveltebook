@@ -6,6 +6,7 @@
   import {
     type BulkUndo,
     SAVE_ERROR,
+    createChapterReadQueue,
     restoreReadRange,
     saveChapterRead,
     saveCurrentChapter,
@@ -50,10 +51,10 @@
   const hasNextChapter = $derived(chapter_number < data.chapter_count)
   const hasPrevChapter = $derived(prevChapter > 0)
 
-  let readNumbers = $derived([...data.readChapterNumbers])
+  let readNumbers = $state([...data.readChapterNumbers])
   let readerAlert = $state<string | null>(null)
   let deskError = $state<string | null>(null)
-  let pendingReadChapters = $state<number[]>([])
+  let pendingReads = $state(false)
   let bulkPending = $state(false)
   let undo = $state<BulkUndo | null>(null)
   let undoPending = $state(false)
@@ -62,7 +63,8 @@
   let urlChapterNumber = $state(untrack(() => chapter_number))
   let urlChapterName = $state(untrack(() => chapter_name))
   const urlChapterIsRead = $derived(readNumbers.includes(urlChapterNumber))
-  const urlChapterReadPending = $derived(pendingReadChapters.includes(urlChapterNumber))
+  let refreshPromise: Promise<void> | null = null
+  let refreshQueued = false
 
   function pad2(value: number | string): string {
     return String(value).padStart(2, '0')
@@ -92,6 +94,57 @@
     next.sort((a, b) => a - b)
     readNumbers = next
   }
+
+  function refreshProgress(): Promise<void> {
+    if (refreshPromise) {
+      refreshQueued = true
+      return refreshPromise
+    }
+    refreshQueued = false
+    const run = async () => {
+      do {
+        refreshQueued = false
+        try {
+          await invalidateAll()
+        } catch (error) {
+          console.error('Failed to refresh progress:', error)
+        }
+      } while (refreshQueued)
+    }
+    refreshPromise = run().finally(() => {
+      refreshPromise = null
+      if (refreshQueued) void refreshProgress()
+    })
+    return refreshPromise
+  }
+
+  type ProgressSurface = 'reader' | 'desk'
+
+  const readQueue = createChapterReadQueue<ProgressSurface>({
+    save: (chapterNumber, isRead) => saveChapterRead(novel_id, chapterNumber, isRead),
+    onPendingChange: (pending) => {
+      pendingReads = pending
+      if (!pending) void refreshProgress()
+    },
+    onRollback: setLocalRead,
+    onSaved: () => {
+      readerAlert = null
+      deskError = null
+    },
+    onError: (surface) => {
+      if (surface === 'reader') readerAlert = SAVE_ERROR
+      else deskError = SAVE_ERROR
+    }
+  })
+
+  $effect(() => {
+    const serverReadNumbers = data.readChapterNumbers
+    untrack(() => {
+      if (!pendingReads && !bulkPending && !undoPending) {
+        readNumbers = [...serverReadNumbers]
+      }
+    })
+  })
 
   async function saveOpeningChapter(novelId: number, chapterNumberToSave: number) {
     setLocalStorageItem('lastReadNovelId', novelId)
@@ -261,38 +314,21 @@
     }
   }
 
-  async function updateChapterRead(
+  function updateChapterRead(
     chapterNumberToUpdate: number,
     isRead: boolean,
-    surface: 'reader' | 'desk'
+    surface: ProgressSurface
   ) {
-    if (!signedIn || pendingReadChapters.includes(chapterNumberToUpdate)) return
-    const previous = readNumbers.includes(chapterNumberToUpdate)
+    if (!signedIn || bulkPending) return
+    const current = readNumbers.includes(chapterNumberToUpdate)
     setLocalRead(chapterNumberToUpdate, isRead)
-    pendingReadChapters = [...pendingReadChapters, chapterNumberToUpdate]
-    try {
-      await saveChapterRead(novel_id, chapterNumberToUpdate, isRead)
-      readerAlert = null
-      deskError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
-    } catch (error) {
-      console.error('Failed to update chapter read mark:', error)
-      setLocalRead(chapterNumberToUpdate, previous)
-      if (surface === 'reader') readerAlert = SAVE_ERROR
-      else deskError = SAVE_ERROR
-    } finally {
-      pendingReadChapters = pendingReadChapters.filter((number) => number !== chapterNumberToUpdate)
-    }
+    readQueue.toggle(chapterNumberToUpdate, isRead, current, surface)
   }
 
   function toggleUrlChapterRead() {
-    if (!signedIn || urlChapterReadPending) return
+    if (!signedIn) return
     const target = urlChapterNumber
-    void updateChapterRead(target, !readNumbers.includes(target), 'reader')
+    updateChapterRead(target, !readNumbers.includes(target), 'reader')
   }
 
   async function setUrlChapterCurrent() {
@@ -306,11 +342,7 @@
       currentAnnouncement = ''
       await tick()
       currentAnnouncement = `Chapter ${pad2(target)} is set as current.`
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
+      await refreshProgress()
     } catch (error) {
       console.error('Failed to set current chapter:', error)
       readerAlert = SAVE_ERROR
@@ -320,58 +352,54 @@
   }
 
   function toggleDialogChapterRead(chapterNumberToUpdate: number, isRead: boolean) {
-    void updateChapterRead(chapterNumberToUpdate, isRead, 'desk')
+    updateChapterRead(chapterNumberToUpdate, isRead, 'desk')
   }
 
   async function runBulkRead(from: number, to: number, isRead: boolean) {
     if (!signedIn || bulkPending) return
-    const previousLocal = readNumbers.filter((number) => number >= from && number <= to)
-    undo = null
-    setLocalRange(from, to, isRead)
     bulkPending = true
+    undo = null
+    let previousLocal: number[] | null = null
     try {
+      await readQueue.whenIdle()
+      previousLocal = readNumbers.filter((number) => number >= from && number <= to)
+      setLocalRange(from, to, isRead)
       const previousReadNumbers = await saveRangeRead(novel_id, from, to, isRead)
       undo = { from, to, isRead, previousReadNumbers }
       readerAlert = null
       deskError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
     } catch (error) {
       console.error('Failed to save chapter range:', error)
-      restoreLocalRange(from, to, previousLocal)
+      if (previousLocal) restoreLocalRange(from, to, previousLocal)
       deskError = SAVE_ERROR
     } finally {
       bulkPending = false
+      void refreshProgress()
     }
   }
 
   async function undoLastBulk() {
     if (!undo || undoPending) return
     const snapshot = undo
-    const currentLocal = readNumbers.filter(
-      (number) => number >= snapshot.from && number <= snapshot.to
-    )
-    restoreLocalRange(snapshot.from, snapshot.to, snapshot.previousReadNumbers)
     undoPending = true
+    let currentLocal: number[] | null = null
     try {
+      await readQueue.whenIdle()
+      currentLocal = readNumbers.filter(
+        (number) => number >= snapshot.from && number <= snapshot.to
+      )
+      restoreLocalRange(snapshot.from, snapshot.to, snapshot.previousReadNumbers)
       await restoreReadRange(novel_id, snapshot.from, snapshot.to, snapshot.previousReadNumbers)
       undo = null
       readerAlert = null
       deskError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
     } catch (error) {
       console.error('Failed to restore chapter range:', error)
-      restoreLocalRange(snapshot.from, snapshot.to, currentLocal)
+      if (currentLocal) restoreLocalRange(snapshot.from, snapshot.to, currentLocal)
       deskError = SAVE_ERROR
     } finally {
       undoPending = false
+      void refreshProgress()
     }
   }
 
@@ -380,8 +408,7 @@
     if (autoMarkedChapters.includes(chapterNumberToMark)) return
     autoMarkedChapters.push(chapterNumberToMark)
     if (readNumbers.includes(chapterNumberToMark)) return
-    if (pendingReadChapters.includes(chapterNumberToMark)) return
-    void updateChapterRead(chapterNumberToMark, true, 'reader')
+    updateChapterRead(chapterNumberToMark, true, 'reader')
   }
 
   function chapterEndSensor(node: HTMLElement, chapterNumberToObserve: number) {
@@ -448,7 +475,6 @@
   {undo}
   {undoPending}
   error={deskError}
-  pendingChapters={pendingReadChapters}
   {bulkPending}
   onToggleRead={toggleDialogChapterRead}
   onBulkRead={runBulkRead}
@@ -529,7 +555,6 @@
             aria-pressed={urlChapterIsRead}
             aria-label={`Mark chapter ${urlChapterNumber} read`}
             title={urlChapterIsRead ? 'Mark unread' : 'Mark read'}
-            disabled={urlChapterReadPending}
           >
             <Check size={15} aria-hidden="true" />
             <span class="hidden sm:inline">{urlChapterIsRead ? 'Read' : 'Mark read'}</span>

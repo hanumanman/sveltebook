@@ -16,7 +16,6 @@
     undo: BulkUndo | null
     undoPending: boolean
     error: string | null
-    pendingChapters: number[]
     bulkPending: boolean
     onToggleRead: (chapterNumber: number, isRead: boolean) => void
     onBulkRead: (from: number, to: number, isRead: boolean) => void
@@ -33,7 +32,6 @@
     undo,
     undoPending,
     error,
-    pendingChapters,
     bulkPending,
     onToggleRead,
     onBulkRead,
@@ -257,7 +255,7 @@
                   {isRead}
                   {isCurrent}
                   {signedIn}
-                  disabled={bulkPending || pendingChapters.includes(chapter.chapter_number)}
+                  disabled={bulkPending}
                   {onToggleRead}
                   {onBulkRead}
                 />

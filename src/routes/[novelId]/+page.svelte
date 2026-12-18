@@ -9,11 +9,13 @@
   import {
     type BulkUndo,
     SAVE_ERROR,
+    createChapterReadQueue,
     restoreReadRange,
     saveChapterRead,
     saveRangeRead
   } from '$lib/utils/progress'
   import { ArrowLeft, ArrowRight, List } from 'lucide-svelte'
+  import { untrack } from 'svelte'
 
   import type { PageProps } from './$types'
   import ChapterListDialog from './[chapterId]/ChapterListDialog.svelte'
@@ -40,7 +42,7 @@
   const progressChapter = $derived(Number(progress?.last_chapter_number ?? 0))
   const totalChapters = $derived(Number(chapter_count))
   const allChapterNumbers = $derived(new Set(chapters.map((chapter) => chapter.chapter_number)))
-  let readNumbers = $derived([...data.readChapterNumbers])
+  let readNumbers = $state([...data.readChapterNumbers])
   const readCount = $derived(readNumbers.filter((number) => allChapterNumbers.has(number)).length)
   const chaptersLeft = $derived(Math.max(0, totalChapters - readCount))
   const percent = $derived(readingPercent(readCount, totalChapters))
@@ -48,10 +50,12 @@
   const hasChapters = $derived(chapter_count > 0)
 
   let progressError = $state<string | null>(null)
-  let pendingChapters = $state<number[]>([])
+  let pendingReads = $state(false)
   let bulkPending = $state(false)
   let undo = $state<BulkUndo | null>(null)
   let undoPending = $state(false)
+  let refreshPromise: Promise<void> | null = null
+  let refreshQueued = false
 
   $effect(() => {
     if (id) {
@@ -94,75 +98,103 @@
     readNumbers = next
   }
 
-  async function toggleChapterRead(chapterNumber: number, isRead: boolean) {
-    if (!signedIn || bulkPending || pendingChapters.includes(chapterNumber)) return
-    const previous = readNumbers.includes(chapterNumber)
-    setLocalRead(chapterNumber, isRead)
-    pendingChapters = [...pendingChapters, chapterNumber]
-    try {
-      await saveChapterRead(id, chapterNumber, isRead)
-      progressError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
-    } catch (error) {
-      console.error('Failed to save chapter progress:', error)
-      setLocalRead(chapterNumber, previous)
-      progressError = SAVE_ERROR
-    } finally {
-      pendingChapters = pendingChapters.filter((number) => number !== chapterNumber)
+  function refreshProgress(): Promise<void> {
+    if (refreshPromise) {
+      refreshQueued = true
+      return refreshPromise
     }
+    refreshQueued = false
+    const run = async () => {
+      do {
+        refreshQueued = false
+        try {
+          await invalidateAll()
+        } catch (error) {
+          console.error('Failed to refresh progress:', error)
+        }
+      } while (refreshQueued)
+    }
+    refreshPromise = run().finally(() => {
+      refreshPromise = null
+      if (refreshQueued) void refreshProgress()
+    })
+    return refreshPromise
+  }
+
+  const readQueue = createChapterReadQueue({
+    save: (chapterNumber, isRead) => saveChapterRead(id, chapterNumber, isRead),
+    onPendingChange: (pending) => {
+      pendingReads = pending
+      if (!pending) void refreshProgress()
+    },
+    onRollback: setLocalRead,
+    onSaved: () => {
+      progressError = null
+    },
+    onError: () => {
+      progressError = SAVE_ERROR
+    }
+  })
+
+  $effect(() => {
+    const serverReadNumbers = data.readChapterNumbers
+    untrack(() => {
+      if (!pendingReads && !bulkPending && !undoPending) {
+        readNumbers = [...serverReadNumbers]
+      }
+    })
+  })
+
+  function toggleChapterRead(chapterNumber: number, isRead: boolean) {
+    if (!signedIn || bulkPending) return
+    const current = readNumbers.includes(chapterNumber)
+    setLocalRead(chapterNumber, isRead)
+    readQueue.toggle(chapterNumber, isRead, current)
   }
 
   async function runBulkRead(from: number, to: number, isRead: boolean) {
     if (!signedIn || bulkPending) return
-    const previousLocal = readNumbers.filter((number) => number >= from && number <= to)
-    undo = null
-    setLocalRange(from, to, isRead)
     bulkPending = true
+    undo = null
+    let previousLocal: number[] | null = null
     try {
+      await readQueue.whenIdle()
+      previousLocal = readNumbers.filter((number) => number >= from && number <= to)
+      setLocalRange(from, to, isRead)
       const previousReadNumbers = await saveRangeRead(id, from, to, isRead)
       undo = { from, to, isRead, previousReadNumbers }
       progressError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
     } catch (error) {
       console.error('Failed to save chapter range:', error)
-      restoreLocalRange(from, to, previousLocal)
+      if (previousLocal) restoreLocalRange(from, to, previousLocal)
       progressError = SAVE_ERROR
     } finally {
       bulkPending = false
+      void refreshProgress()
     }
   }
 
   async function undoLastBulk() {
     if (!undo || undoPending) return
     const snapshot = undo
-    const currentLocal = readNumbers.filter(
-      (number) => number >= snapshot.from && number <= snapshot.to
-    )
-    restoreLocalRange(snapshot.from, snapshot.to, snapshot.previousReadNumbers)
     undoPending = true
+    let currentLocal: number[] | null = null
     try {
+      await readQueue.whenIdle()
+      currentLocal = readNumbers.filter(
+        (number) => number >= snapshot.from && number <= snapshot.to
+      )
+      restoreLocalRange(snapshot.from, snapshot.to, snapshot.previousReadNumbers)
       await restoreReadRange(id, snapshot.from, snapshot.to, snapshot.previousReadNumbers)
       undo = null
       progressError = null
-      try {
-        await invalidateAll()
-      } catch (error) {
-        console.error('Failed to refresh progress:', error)
-      }
     } catch (error) {
       console.error('Failed to restore chapter range:', error)
-      restoreLocalRange(snapshot.from, snapshot.to, currentLocal)
+      if (currentLocal) restoreLocalRange(snapshot.from, snapshot.to, currentLocal)
       progressError = SAVE_ERROR
     } finally {
       undoPending = false
+      void refreshProgress()
     }
   }
 </script>
@@ -418,7 +450,7 @@
               {isRead}
               {isCurrent}
               {signedIn}
-              disabled={bulkPending || pendingChapters.includes(chapter.chapter_number)}
+              disabled={bulkPending}
               onToggleRead={toggleChapterRead}
               onBulkRead={runBulkRead}
             />
@@ -445,7 +477,6 @@
   {undo}
   {undoPending}
   error={progressError}
-  {pendingChapters}
   {bulkPending}
   onToggleRead={toggleChapterRead}
   onBulkRead={runBulkRead}
