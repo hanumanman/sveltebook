@@ -370,11 +370,8 @@
               </div>
             {:else}
               <p class="mt-1 max-w-[55ch] font-reading text-sm leading-relaxed text-ink-soft">
-                No chapters have been uploaded yet. Add the first chapter from the upload area.
+                No chapters are available yet. Check back soon.
               </p>
-              <div class="mt-4">
-                <LinkButton href="/upload" variant="secondary">Upload chapters</LinkButton>
-              </div>
             {/if}
           </div>
         </section>
@@ -479,9 +476,7 @@
       </div>
     {:else}
       <div class="mt-4 rounded-[2px] border border-line bg-sheet p-5 sm:p-6">
-        <p class="font-reading text-[0.975rem] text-ink-soft">
-          No chapters yet. Upload chapters to make this novel readable.
-        </p>
+        <p class="font-reading text-[0.975rem] text-ink-soft">No chapters are available yet.</p>
       </div>
     {/if}
   </section>

@@ -145,18 +145,16 @@
         {#if trimmedSearch}
           Nothing matched “{trimmedSearch}”. Try an author name or a shorter title.
         {:else}
-          Upload a novel to add the first installment to the catalog.
+          No novels are on the shelf yet. Check back soon.
         {/if}
       </p>
-      <div class="mt-5 flex justify-center">
-        {#if trimmedSearch}
+      {#if trimmedSearch}
+        <div class="mt-5 flex justify-center">
           <button type="button" class="btn btn-secondary" onclick={() => (searchTerm = '')}>
             Clear search
           </button>
-        {:else}
-          <LinkButton href="/upload">Upload a novel</LinkButton>
-        {/if}
-      </div>
+        </div>
+      {/if}
     </section>
   {:else}
     {#if !trimmedSearch}
@@ -248,8 +246,6 @@
                     Start a novel
                     <ArrowRight size={14} aria-hidden="true" />
                   </LinkButton>
-                {:else}
-                  <LinkButton href="/upload">Upload a novel</LinkButton>
                 {/if}
               </div>
             </div>

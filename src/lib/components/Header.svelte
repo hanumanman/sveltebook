@@ -3,7 +3,7 @@
   import { page } from '$app/state'
   import type { SessionValidationResult } from '$lib/server/auth/auth'
   import { cn } from '$lib/utils'
-  import { LogIn, LogOut, Moon, Sun, Upload } from 'lucide-svelte'
+  import { LogIn, LogOut, Moon, Sun } from 'lucide-svelte'
   import { onMount } from 'svelte'
 
   import Button from './Button.svelte'
@@ -67,21 +67,6 @@
         aria-current={path === '/' ? 'page' : undefined}
       >
         Catalog
-      </a>
-      <a
-        href="/upload"
-        class={cn(
-          'inline-flex items-center gap-1.5 px-2 py-2 text-[13px] font-medium transition-colors hover:bg-hover hover:text-ink',
-          path.startsWith('/upload')
-            ? 'font-semibold text-action underline decoration-1 underline-offset-4'
-            : 'text-ink-soft'
-        )}
-        aria-label="Upload chapters"
-        title="Upload chapters"
-        aria-current={path.startsWith('/upload') ? 'page' : undefined}
-      >
-        <Upload size={16} aria-hidden="true" />
-        <span class="hidden sm:inline">Upload</span>
       </a>
       <button
         type="button"
