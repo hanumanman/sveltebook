@@ -176,6 +176,7 @@
   }
 
   let openChapterListDialog = $state(false)
+  let oldestFirst = $state(false)
   function toggleChapterListDialog() {
     openChapterListDialog = !openChapterListDialog
   }
@@ -476,6 +477,8 @@
   {undoPending}
   error={deskError}
   {bulkPending}
+  {oldestFirst}
+  onToggleOrder={() => (oldestFirst = !oldestFirst)}
   onToggleRead={toggleDialogChapterRead}
   onBulkRead={runBulkRead}
   onUndo={undoLastBulk}

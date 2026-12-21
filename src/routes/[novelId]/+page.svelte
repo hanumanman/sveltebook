@@ -14,7 +14,7 @@
     saveChapterRead,
     saveRangeRead
   } from '$lib/utils/progress'
-  import { ArrowLeft, ArrowRight, List } from 'lucide-svelte'
+  import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, List } from 'lucide-svelte'
   import { untrack } from 'svelte'
 
   import type { PageProps } from './$types'
@@ -46,7 +46,10 @@
   const readCount = $derived(readNumbers.filter((number) => allChapterNumbers.has(number)).length)
   const chaptersLeft = $derived(Math.max(0, totalChapters - readCount))
   const percent = $derived(readingPercent(readCount, totalChapters))
-  const displayedChapters = $derived(chapters.slice(0, 20))
+  let oldestFirst = $state(false)
+  const displayedChapters = $derived(
+    oldestFirst ? [...chapters].reverse().slice(0, 20) : chapters.slice(0, 20)
+  )
   const hasChapters = $derived(chapter_count > 0)
 
   let progressError = $state<string | null>(null)
@@ -390,16 +393,33 @@
         </h2>
         {#if chapters.length > 0}
           <p class="meta-mono mt-2 text-ink-muted">
-            Newest first · {chapters.length}
+            {oldestFirst ? 'Oldest first' : 'Newest first'} · {chapters.length}
             {chapters.length === 1 ? 'chapter' : 'chapters'} total
           </p>
         {/if}
       </div>
-      {#if chapters.length > 20}
-        <Button variant="secondary" size="sm" onclick={toggleChapterListDialog}>
-          <List size={14} aria-hidden="true" />
-          View all {chapters.length} chapters
-        </Button>
+      {#if chapters.length > 1}
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
+            aria-label={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
+            title={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
+            onclick={() => (oldestFirst = !oldestFirst)}
+          >
+            {#if oldestFirst}
+              <ArrowUp size={14} aria-hidden="true" />
+            {:else}
+              <ArrowDown size={14} aria-hidden="true" />
+            {/if}
+          </button>
+          {#if chapters.length > 20}
+            <Button variant="secondary" size="sm" onclick={toggleChapterListDialog}>
+              <List size={14} aria-hidden="true" />
+              View all {chapters.length} chapters
+            </Button>
+          {/if}
+        </div>
       {/if}
     </div>
 
@@ -478,6 +498,8 @@
   {undoPending}
   error={progressError}
   {bulkPending}
+  {oldestFirst}
+  onToggleOrder={() => (oldestFirst = !oldestFirst)}
   onToggleRead={toggleChapterRead}
   onBulkRead={runBulkRead}
   onUndo={undoLastBulk}

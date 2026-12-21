@@ -4,7 +4,7 @@
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn } from '$lib/utils'
   import { type BulkUndo } from '$lib/utils/progress'
-  import { RefreshCw, Search, X } from 'lucide-svelte'
+  import { ArrowDown, ArrowUp, RefreshCw, Search, X } from 'lucide-svelte'
 
   interface Props {
     open: boolean
@@ -17,6 +17,8 @@
     undoPending: boolean
     error: string | null
     bulkPending: boolean
+    oldestFirst: boolean
+    onToggleOrder: () => void
     onToggleRead: (chapterNumber: number, isRead: boolean) => void
     onBulkRead: (from: number, to: number, isRead: boolean) => void
     onUndo: () => void
@@ -33,6 +35,8 @@
     undoPending,
     error,
     bulkPending,
+    oldestFirst,
+    onToggleOrder,
     onToggleRead,
     onBulkRead,
     onUndo
@@ -90,8 +94,10 @@
     }
   })
 
+  const orderedChapters = $derived(oldestFirst ? [...chapters].reverse() : chapters)
+
   const filteredChapters = $derived(
-    chapters.filter((chapter) => {
+    orderedChapters.filter((chapter) => {
       const query = searchQuery.trim()
 
       if (!query) return true
@@ -150,31 +156,47 @@
 
     <div class="border-b border-line px-5 py-3">
       <label for="chapter-search" class="sr-only">Search chapters</label>
-      <div class="relative">
-        <Search
-          size={15}
-          strokeWidth={1.8}
-          class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
-          aria-hidden="true"
-        />
-        <input
-          id="chapter-search"
-          type="search"
-          bind:value={searchQuery}
-          placeholder="Search by chapter number or title"
-          class="field h-10 min-h-0 py-2 pr-9 pl-9 text-sm"
-          autocomplete="off"
-        />
-        {#if searchQuery}
-          <button
-            type="button"
-            onclick={() => (searchQuery = '')}
-            class="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
-            aria-label="Clear chapter search"
-          >
-            <X size={15} aria-hidden="true" />
-          </button>
-        {/if}
+      <div class="flex items-center gap-2">
+        <div class="relative min-w-0 flex-1">
+          <Search
+            size={15}
+            strokeWidth={1.8}
+            class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            id="chapter-search"
+            type="search"
+            bind:value={searchQuery}
+            placeholder="Search by chapter number or title"
+            class="field h-10 min-h-0 py-2 pr-9 pl-9 text-sm"
+            autocomplete="off"
+          />
+          {#if searchQuery}
+            <button
+              type="button"
+              onclick={() => (searchQuery = '')}
+              class="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+              aria-label="Clear chapter search"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          {/if}
+        </div>
+        <button
+          type="button"
+          class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
+          title={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
+          disabled={chapters.length < 2}
+          onclick={onToggleOrder}
+        >
+          {#if oldestFirst}
+            <ArrowUp size={15} aria-hidden="true" />
+          {:else}
+            <ArrowDown size={15} aria-hidden="true" />
+          {/if}
+        </button>
       </div>
     </div>
 
