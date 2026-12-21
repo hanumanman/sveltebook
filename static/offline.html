@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f2ee" />
+    <title>Offline · Blackbook</title>
+    <script>
+      ;(() => {
+        let stored = null
+        try {
+          stored = localStorage.getItem('theme')
+        } catch {
+          stored = null
+        }
+        const dark =
+          stored === 'dark' ||
+          (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', dark ? '#101417' : '#f3f2ee')
+      })()
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f3f2ee;
+        --sheet: #fbfaf6;
+        --ink: #1b1d1f;
+        --muted: #5d646b;
+        --line: #d9d5ca;
+        --accent: #213b57;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --paper: #101417;
+        --sheet: #171d21;
+        --ink: #eceae4;
+        --muted: #a3aab2;
+        --line: #2a333a;
+        --accent: #8fb2d4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        width: 100%;
+        max-width: 420px;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--sheet);
+        text-align: center;
+      }
+      img {
+        width: 64px;
+        height: 64px;
+        border-radius: 4px;
+      }
+      h1 {
+        margin: 20px 0 8px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      button {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      a {
+        background: transparent;
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/pwa-192x192.png" alt="" width="64" height="64" />
+      <h1>You are offline</h1>
+      <p>
+        Blackbook needs a connection to load the catalog, chapters, and reading progress. Reconnect
+        to continue reading.
+      </p>
+      <div class="actions">
+        <button type="button" onclick="location.reload()">Try again</button>
+        <a href="/">Catalog</a>
+      </div>
+    </main>
+  </body>
+</html>
