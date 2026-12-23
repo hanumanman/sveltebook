@@ -108,20 +108,53 @@ const defaultSettings: PageSettings = {
   infiniteReading: false
 }
 
+function isValidTheme(value: unknown): value is TTheme {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(themes, value)
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+const minFontSize = 14
+const maxFontSize = 28
+const minLineHeight = 1.2
+const maxLineHeight = 2.4
+
 function getStoredSettings(): PageSettings {
   if (!browser) {
-    return defaultSettings
+    return { ...defaultSettings }
   }
 
   const stored = localStorage.getItem('pageSettings')
   if (!stored) {
-    return defaultSettings
+    return { ...defaultSettings }
   }
 
   try {
-    return { ...defaultSettings, ...(JSON.parse(stored) as Partial<PageSettings>) }
+    const parsed: unknown = JSON.parse(stored)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return { ...defaultSettings }
+    }
+    const storedSettings = parsed as Record<string, unknown>
+    const theme = isValidTheme(storedSettings.theme) ? storedSettings.theme : defaultSettings.theme
+    const rawFontSize = storedSettings.fontSize
+    const fontSize =
+      typeof rawFontSize === 'number' && Number.isFinite(rawFontSize)
+        ? clamp(rawFontSize, minFontSize, maxFontSize)
+        : defaultSettings.fontSize
+    const rawLineHeight = storedSettings.lineHeight
+    const lineHeight =
+      typeof rawLineHeight === 'number' && Number.isFinite(rawLineHeight)
+        ? clamp(rawLineHeight, minLineHeight, maxLineHeight)
+        : defaultSettings.lineHeight
+    const infiniteReading =
+      typeof storedSettings.infiniteReading === 'boolean'
+        ? storedSettings.infiniteReading
+        : defaultSettings.infiniteReading
+    return { fontSize, lineHeight, theme, infiniteReading }
   } catch {
-    return defaultSettings
+    return { ...defaultSettings }
   }
 }
 

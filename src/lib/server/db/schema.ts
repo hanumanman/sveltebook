@@ -63,7 +63,8 @@ export const progressTable = sqliteTable(
       .notNull()
       .references(() => novelsTable.id),
     last_chapter_number: integer('last_chapter_number').notNull(),
-    last_chapter_name: text('last_chapter_name')
+    last_chapter_name: text('last_chapter_name'),
+    updated_at: integer('updated_at').notNull().default(0)
   },
   (table) => [
     // Composite foreign key referencing chaptersTable

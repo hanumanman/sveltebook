@@ -22,7 +22,7 @@
   })
 
   const trimmedSearch = $derived(searchTerm.trim())
-  const results = $derived(searchHomepage({ searchTerm, novels }))
+  const results = $derived(searchHomepage({ searchTerm: trimmedSearch, novels }))
   const featured = $derived(!trimmedSearch ? (results[0] ?? null) : null)
   const shelf = $derived(featured ? results.slice(1) : results)
   const resume = $derived(
@@ -94,6 +94,7 @@
           id="catalog-search"
           bind:value={searchTerm}
           type="search"
+          aria-label="Search novels by title or author"
           placeholder="Title or author"
           autocomplete="off"
           class="field field-search h-12 pr-28 pl-10"
@@ -235,12 +236,23 @@
               <p class="mt-2 font-reading text-sm leading-relaxed text-ink-soft">
                 Sign in to keep your place. Every chapter you finish gets stamped on your card.
               </p>
-              <div class="mt-4">
+              <div class="mt-4 flex flex-wrap items-center gap-2.5">
                 {#if !data.session}
                   <a href="/login/google" data-sveltekit-preload-data="off" class="btn btn-primary">
                     <LogIn size={14} aria-hidden="true" />
                     Sign in to save progress
                   </a>
+                  {#if featured}
+                    <LinkButton
+                      href={(featured.chapter_count ?? 0) > 0
+                        ? `/${featured.id}/1`
+                        : `/${featured.id}`}
+                      variant="secondary"
+                    >
+                      Start the featured novel
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </LinkButton>
+                  {/if}
                 {:else if featured}
                   <LinkButton href={`/${featured.id}`}>
                     Start a novel

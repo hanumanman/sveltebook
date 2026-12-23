@@ -3,13 +3,24 @@
   import ChapterRowControls from '$lib/components/ChapterRowControls.svelte'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn } from '$lib/utils'
+  import { type ChapterListItem, fetchChapterList } from '$lib/utils/chapterList'
   import { type BulkUndo } from '$lib/utils/progress'
-  import { ArrowDown, ArrowUp, RefreshCw, Search, X } from 'lucide-svelte'
+  import {
+    ArrowDown,
+    ArrowUp,
+    ChevronLeft,
+    ChevronRight,
+    RefreshCw,
+    Search,
+    X
+  } from 'lucide-svelte'
+  import { tick } from 'svelte'
 
   interface Props {
     open: boolean
     toggleDialogFn: () => void
     novelId: number
+    chapterCount: number
     currentChapterNumber: number
     signedIn: boolean
     readChapterNumbers: number[]
@@ -28,6 +39,7 @@
     open,
     toggleDialogFn,
     novelId,
+    chapterCount,
     currentChapterNumber,
     signedIn,
     readChapterNumbers,
@@ -42,24 +54,33 @@
     onUndo
   }: Props = $props()
 
+  const PAGE_SIZE = 50
+
   let dialogEl: HTMLDialogElement | undefined = $state()
+  let searchInputEl: HTMLInputElement | undefined = $state()
+  let titleEl: HTMLHeadingElement | undefined = $state()
+  let listContainerEl: HTMLDivElement | undefined = $state()
   let searchQuery = $state('')
-  let chapters: { id: number; chapter_name: string; chapter_number: number }[] = $state([])
+  let chapters = $state<ChapterListItem[]>([])
   let loading = $state(false)
   let loaded = $state(false)
   let loadError = $state<string | null>(null)
+  let currentPage = $state(1)
+  let activeNovelId = $state(novelId)
 
-  const lastChapterNumber = $derived(
-    chapters.reduce((max, chapter) => Math.max(max, chapter.chapter_number), 0)
-  )
+  const lastChapterNumber = $derived.by(() => {
+    let max = 0
+    for (const chapter of chapters) {
+      if (chapter.chapter_number > max) max = chapter.chapter_number
+    }
+    return max || chapterCount
+  })
 
   async function fetchChapters() {
     loading = true
     loadError = null
     try {
-      const res = await fetch(`/api/novel/${novelId}/chapters`)
-      if (!res.ok) throw new Error('Failed to load chapters')
-      chapters = await res.json()
+      chapters = await fetchChapterList(novelId)
       loaded = true
     } catch (_error) {
       loadError = 'Could not load the chapter list. Check your connection and try again.'
@@ -72,6 +93,19 @@
     loadError = null
     void fetchChapters()
   }
+
+  $effect(() => {
+    const id = novelId
+    if (id !== activeNovelId) {
+      activeNovelId = id
+      chapters = []
+      loaded = false
+      loading = false
+      loadError = null
+      searchQuery = ''
+      currentPage = 1
+    }
+  })
 
   $effect(() => {
     if (open && !loaded && !loading && !loadError) {
@@ -94,25 +128,115 @@
     }
   })
 
+  $effect(() => {
+    if (!open) return
+    let cancelled = false
+    void tick().then(() => {
+      if (cancelled) return
+      if (window.matchMedia('(min-width: 640px)').matches) {
+        searchInputEl?.focus()
+      } else {
+        titleEl?.focus()
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  })
+
   const orderedChapters = $derived(oldestFirst ? [...chapters].reverse() : chapters)
 
-  const filteredChapters = $derived(
-    orderedChapters.filter((chapter) => {
-      const query = searchQuery.trim()
+  const searchTerm = $derived(searchQuery.trim())
 
-      if (!query) return true
-
-      const isNumeric = /^\d+$/.test(query)
+  const filteredChapters = $derived.by(() => {
+    if (!searchTerm) return orderedChapters
+    const query = searchTerm.toLowerCase()
+    const isNumeric = /^\d+$/.test(searchTerm)
+    return orderedChapters.filter((chapter) => {
       if (isNumeric) {
-        return chapter.chapter_number.toString() === query
+        return chapter.chapter_number.toString() === searchTerm
       }
 
       return (
-        chapter.chapter_name.toLowerCase().includes(query.toLowerCase()) ||
-        chapter.chapter_number.toString().includes(query)
+        chapter.chapter_name.toLowerCase().includes(query) ||
+        chapter.chapter_number.toString().includes(searchTerm)
       )
     })
+  })
+
+  const pageCount = $derived(Math.max(1, Math.ceil(filteredChapters.length / PAGE_SIZE)))
+  const pageChapters = $derived(
+    filteredChapters.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
   )
+  const totalForFooter = $derived(
+    searchTerm ? filteredChapters.length : chapterCount || chapters.length
+  )
+  const rangeStart = $derived(
+    filteredChapters.length === 0
+      ? 0
+      : Math.min(filteredChapters.length, (currentPage - 1) * PAGE_SIZE + 1)
+  )
+  const rangeEnd = $derived(Math.min(filteredChapters.length, currentPage * PAGE_SIZE))
+
+  $effect(() => {
+    if (!open || !loaded) return
+    const query = searchTerm
+    const orderOldestFirst = oldestFirst
+    const current = currentChapterNumber
+    const list = chapters
+
+    if (query) {
+      currentPage = 1
+      return
+    }
+
+    const ordered = orderOldestFirst ? [...list].reverse() : list
+    const index = ordered.findIndex((chapter) => chapter.chapter_number === current)
+    currentPage = index >= 0 ? Math.floor(index / PAGE_SIZE) + 1 : 1
+  })
+
+  function scrollCurrentRowIntoView() {
+    const container = listContainerEl
+    if (!container) return
+    const row = container.querySelector<HTMLElement>(
+      `[data-chapter-number="${currentChapterNumber}"]`
+    )
+    if (!row) {
+      container.scrollTo({ top: 0, behavior: 'auto' })
+      return
+    }
+    const containerRect = container.getBoundingClientRect()
+    const rowRect = row.getBoundingClientRect()
+    const rowCenter = rowRect.top - containerRect.top + container.scrollTop + rowRect.height / 2
+    const targetTop = Math.max(0, rowCenter - container.clientHeight / 2)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    container.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })
+  }
+
+  $effect(() => {
+    const dependencies = [
+      open,
+      loaded,
+      currentPage,
+      currentChapterNumber,
+      oldestFirst,
+      searchQuery,
+      chapters
+    ]
+    void dependencies
+    if (!open || !loaded) return
+    let cancelled = false
+    void tick().then(() => {
+      if (!cancelled) scrollCurrentRowIntoView()
+    })
+    return () => {
+      cancelled = true
+    }
+  })
+
+  function goToPage(page: number) {
+    currentPage = Math.min(pageCount, Math.max(1, page))
+  }
 
   function handleBackdropClick(event: MouseEvent) {
     if (event.target === dialogEl) {
@@ -138,7 +262,9 @@
   >
     <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
       <h2
+        bind:this={titleEl}
         id="chapter-list-title"
+        tabindex="-1"
         class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]"
       >
         Table of contents
@@ -165,6 +291,7 @@
             aria-hidden="true"
           />
           <input
+            bind:this={searchInputEl}
             id="chapter-search"
             type="search"
             bind:value={searchQuery}
@@ -200,7 +327,7 @@
       </div>
     </div>
 
-    <div class="flex-1 overflow-y-auto">
+    <div bind:this={listContainerEl} class="flex-1 overflow-y-auto">
       {#if loading}
         <div class="space-y-1 px-5 py-3" role="status" aria-label="Loading chapters">
           {#each { length: 6 } as _, index (index)}
@@ -240,10 +367,10 @@
         </div>
       {:else}
         <ul class="divide-y divide-line px-2 py-1">
-          {#each filteredChapters as chapter (chapter.id)}
+          {#each pageChapters as chapter (chapter.id)}
             {@const isCurrent = chapter.chapter_number === currentChapterNumber}
             {@const isRead = readChapterNumbers.includes(chapter.chapter_number)}
-            <li>
+            <li data-chapter-number={chapter.chapter_number}>
               <div
                 class={cn(
                   'flex items-center gap-2 rounded-[2px] px-3 py-2 transition-colors',
@@ -271,16 +398,18 @@
                     {chapter.chapter_name}
                   </span>
                 </a>
-                <ChapterRowControls
-                  chapterNumber={chapter.chapter_number}
-                  {lastChapterNumber}
-                  {isRead}
-                  {isCurrent}
-                  {signedIn}
-                  disabled={bulkPending}
-                  {onToggleRead}
-                  {onBulkRead}
-                />
+                {#if signedIn || isCurrent}
+                  <ChapterRowControls
+                    chapterNumber={chapter.chapter_number}
+                    {lastChapterNumber}
+                    {isRead}
+                    {isCurrent}
+                    {signedIn}
+                    disabled={bulkPending}
+                    {onToggleRead}
+                    {onBulkRead}
+                  />
+                {/if}
               </div>
             </li>
           {/each}
@@ -305,12 +434,41 @@
       </div>
     {/if}
 
-    {#if loaded && chapters.length > 0}
-      <div class="border-t border-line px-5 py-3">
+    {#if loaded && (chapters.length > 0 || chapterCount > 0)}
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3">
         <p class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted tabular-nums">
-          Showing {filteredChapters.length} of {chapters.length}
-          {chapters.length === 1 ? 'chapter' : 'chapters'}
+          {#if filteredChapters.length === 0}
+            Showing 0 of {chapters.length}
+          {:else}
+            Showing {rangeStart}–{rangeEnd} of {totalForFooter}
+          {/if}
+          {totalForFooter === 1 ? 'chapter' : 'chapters'}
         </p>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Previous page"
+            title="Previous page"
+            disabled={currentPage <= 1}
+            onclick={() => goToPage(currentPage - 1)}
+          >
+            <ChevronLeft size={15} aria-hidden="true" />
+          </button>
+          <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted tabular-nums">
+            Page {currentPage} of {pageCount}
+          </span>
+          <button
+            type="button"
+            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Next page"
+            title="Next page"
+            disabled={currentPage >= pageCount}
+            onclick={() => goToPage(currentPage + 1)}
+          >
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     {/if}
   </div>

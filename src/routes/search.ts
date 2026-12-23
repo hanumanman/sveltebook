@@ -3,10 +3,9 @@ import fuzzy from 'fuzzy'
 
 /**
  * Normalizes a string by:
- * 1. Decoding URI encoded characters
- * 2. Applying Unicode normalization (NFD)
- * 3. Removing all diacritical marks (accents)
- * 4. Replacing special characters Đ/đ with D/d
+ * 1. Applying Unicode normalization (NFD)
+ * 2. Removing all diacritical marks (accents)
+ * 3. Replacing special characters Đ/đ with D/d
  *
  * This is useful for string comparisons where accented characters
  * should match their non-accented counterparts.
@@ -15,7 +14,7 @@ import fuzzy from 'fuzzy'
  * @returns The normalized string without diacritical marks
  */
 export function getNormalizedString(str: string): string {
-  return decodeURI(str)
+  return str
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/Đ/g, 'D')

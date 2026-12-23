@@ -1,10 +1,10 @@
 <script lang="ts">
   import { dev } from '$app/environment'
+  import { afterNavigate } from '$app/navigation'
   import { navigating } from '$app/state'
   import Footer from '$lib/components/Footer.svelte'
   import Header from '$lib/components/Header.svelte'
-  import LoadingPage from '$lib/components/LoadingPage.svelte'
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
 
   import '../app.css'
   import type { LayoutProps } from './$types'
@@ -14,12 +14,99 @@
   const user = $derived(data.user ?? null)
   const isNavigating = $derived(navigating?.to != null)
 
+  let pendingLink: HTMLAnchorElement | null = null
+  let pendingClearTimer: ReturnType<typeof setTimeout> | null = null
+
+  function clearPendingLink() {
+    if (pendingClearTimer !== null) {
+      clearTimeout(pendingClearTimer)
+      pendingClearTimer = null
+    }
+    if (!pendingLink) return
+    pendingLink.classList.remove('is-navigation-pending')
+    pendingLink.removeAttribute('aria-busy')
+    pendingLink = null
+  }
+
+  function isNavigatingAnchor(anchor: HTMLAnchorElement): boolean {
+    const href = anchor.getAttribute('href')
+    if (!href || href.startsWith('#')) return false
+    if (anchor.hasAttribute('download')) return false
+    if (anchor.target && anchor.target !== '_self') return false
+    if (anchor.hasAttribute('data-sveltekit-reload')) return false
+
+    let url: URL
+    try {
+      url = new URL(anchor.href, window.location.href)
+    } catch {
+      return false
+    }
+    if (url.origin !== window.location.origin) return false
+    if (
+      url.pathname === window.location.pathname &&
+      url.search === window.location.search &&
+      url.hash
+    ) {
+      return false
+    }
+    return true
+  }
+
+  function handleClickCapture(event: MouseEvent) {
+    if (event.defaultPrevented) return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    const target = event.target
+    if (!(target instanceof Element)) return
+    const anchor = target.closest<HTMLAnchorElement>('a[href]')
+    if (!anchor || !isNavigatingAnchor(anchor)) return
+
+    clearPendingLink()
+    anchor.classList.add('is-navigation-pending')
+    anchor.setAttribute('aria-busy', 'true')
+    pendingLink = anchor
+
+    const markedLink = anchor
+    pendingClearTimer = setTimeout(() => {
+      pendingClearTimer = null
+      if (pendingLink === markedLink && navigating?.to == null) {
+        clearPendingLink()
+      }
+    }, 0)
+  }
+
+  $effect(() => {
+    if (!isNavigating) {
+      clearPendingLink()
+    }
+  })
+
+  afterNavigate(({ from, to, type }) => {
+    if (type === 'enter' || type === 'popstate' || !from || !to) return
+    if (from.url.pathname === to.url.pathname) return
+    if (to.url.hash) return
+    void tick().then(() => {
+      const main = document.getElementById('main-content')
+      if (!main) return
+      const heading = main.querySelector<HTMLElement>('h1')
+      if (heading) {
+        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+        heading.focus()
+        return
+      }
+      main.focus()
+    })
+  })
+
   onMount(() => {
     if (!dev && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/service-worker.js').catch(() => {})
     }
   })
 </script>
+
+<svelte:window onclickcapture={handleClickCapture} />
 
 <div class="flex min-h-dvh flex-col bg-field text-ink">
   <a
@@ -29,14 +116,14 @@
     Skip to content
   </a>
 
+  <p class="sr-only" role="status" aria-live="polite">
+    {isNavigating ? 'Opening page…' : ''}
+  </p>
+
   <Header {session} {user} />
 
-  <main id="main-content" class="min-h-[70dvh] flex-1">
-    {#if isNavigating}
-      <LoadingPage />
-    {:else}
-      {@render children()}
-    {/if}
+  <main id="main-content" tabindex="-1" class="min-h-[70dvh] flex-1">
+    {@render children()}
   </main>
 
   <Footer />

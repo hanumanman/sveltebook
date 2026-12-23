@@ -5,6 +5,7 @@
   import LinkButton from '$lib/components/LinkButton.svelte'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn, readingPercent } from '$lib/utils'
+  import { prefetchChapterList } from '$lib/utils/chapterList'
   import {
     type BulkUndo,
     SAVE_ERROR,
@@ -14,13 +15,13 @@
     saveRangeRead
   } from '$lib/utils/progress'
   import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, List } from 'lucide-svelte'
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
 
   import type { PageProps } from './$types'
   import ChapterListDialog from './[chapterId]/ChapterListDialog.svelte'
 
   let { data }: PageProps = $props()
-  const { novel, progress, chapters } = $derived(data)
+  const { novel, progress, chapters, oldestChapters } = $derived(data)
   const {
     chapter_count,
     id,
@@ -40,16 +41,38 @@
   )
   const progressChapter = $derived(Number(progress?.last_chapter_number ?? 0))
   const totalChapters = $derived(Number(chapter_count))
-  const allChapterNumbers = $derived(new Set(chapters.map((chapter) => chapter.chapter_number)))
   let readNumbers = $state([...data.readChapterNumbers])
-  const readCount = $derived(readNumbers.filter((number) => allChapterNumbers.has(number)).length)
+  const readCount = $derived(readNumbers.length)
   const chaptersLeft = $derived(Math.max(0, totalChapters - readCount))
   const percent = $derived(readingPercent(readCount, totalChapters))
   let oldestFirst = $state(false)
   const displayedChapters = $derived(
-    oldestFirst ? [...chapters].reverse().slice(0, 20) : chapters.slice(0, 20)
+    oldestFirst ? oldestChapters.slice(0, 20) : chapters.slice(0, 20)
   )
-  const hasChapters = $derived(chapter_count > 0)
+  const hasChapters = $derived(totalChapters > 0)
+
+  function prefetchList() {
+    if (id) prefetchChapterList(id)
+  }
+
+  onMount(() => {
+    if (!id) return
+    const novelId = id
+    const run = () => prefetchChapterList(novelId)
+    let idleId: number | undefined
+    let timeoutId: number | undefined
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(run, { timeout: 1500 })
+    } else {
+      timeoutId = window.setTimeout(run, 400)
+    }
+    return () => {
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+    }
+  })
 
   let progressError = $state<string | null>(null)
   let pendingReads = $state(false)
@@ -359,14 +382,14 @@
         >
           Chapters
         </h2>
-        {#if chapters.length > 0}
+        {#if hasChapters}
           <p class="meta-mono mt-2 text-ink-muted">
-            {oldestFirst ? 'Oldest first' : 'Newest first'} · {chapters.length}
-            {chapters.length === 1 ? 'chapter' : 'chapters'} total
+            {oldestFirst ? 'Oldest first' : 'Newest first'} · {totalChapters}
+            {totalChapters === 1 ? 'chapter' : 'chapters'} total
           </p>
         {/if}
       </div>
-      {#if chapters.length > 1}
+      {#if totalChapters > 1}
         <div class="flex items-center gap-2">
           <button
             type="button"
@@ -381,10 +404,17 @@
               <ArrowDown size={14} aria-hidden="true" />
             {/if}
           </button>
-          {#if chapters.length > 20}
-            <Button variant="secondary" size="sm" onclick={toggleChapterListDialog}>
+          {#if totalChapters > 20}
+            <Button
+              variant="secondary"
+              size="sm"
+              onclick={toggleChapterListDialog}
+              onpointerenter={prefetchList}
+              onfocus={prefetchList}
+              onpointerdown={prefetchList}
+            >
               <List size={14} aria-hidden="true" />
-              View all {chapters.length} chapters
+              View all {totalChapters} chapters
             </Button>
           {/if}
         </div>
@@ -406,7 +436,7 @@
       </div>
     {/if}
 
-    {#if chapters.length > 0}
+    {#if displayedChapters.length > 0}
       <div class="mt-4 grid grid-cols-1 gap-x-10 md:grid-cols-2">
         {#each displayedChapters as chapter (chapter.id)}
           {@const isCurrent = progressChapter === chapter.chapter_number}
@@ -457,6 +487,7 @@
   open={openChapterListDialog}
   toggleDialogFn={toggleChapterListDialog}
   novelId={id}
+  chapterCount={totalChapters}
   currentChapterNumber={progressChapter}
   {signedIn}
   readChapterNumbers={readNumbers}

@@ -27,6 +27,12 @@ export function readingPercent(value: number, max: number): number {
   return Math.min(100, Math.max(0, Math.round((value / max) * 100)))
 }
 
+export function parsePositiveInt(value: string | undefined): number | null {
+  if (!value || !/^[1-9]\d*$/.test(value)) return null
+  const parsed = Number(value)
+  return Number.isSafeInteger(parsed) ? parsed : null
+}
+
 export function scrollPage(pos: 'top' | 'bottom') {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.scrollTo({

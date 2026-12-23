@@ -1,8 +1,11 @@
 <script lang="ts">
-  import { preloadData } from '$app/navigation'
+  import { goto, preloadData, replaceState } from '$app/navigation'
+  import { base } from '$app/paths'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
+  import { prefetchChapterList } from '$lib/utils/chapterList'
   import { setLocalStorageItem } from '$lib/utils/localStorage'
+  import { type ChapterContent, cacheChapterContent, chapterContentUrl } from '$lib/utils/offline'
   import {
     type BulkUndo,
     SAVE_ERROR,
@@ -24,6 +27,7 @@
     SlidersHorizontal
   } from 'lucide-svelte'
   import { tick, untrack } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
 
   import type { PageProps } from './$types'
   import ChapterListDialog from './ChapterListDialog.svelte'
@@ -34,8 +38,13 @@
   const { chapter_content, chapter_name, chapter_number, novel_id } = $derived(data.chapter)
   const novelName = $derived(data.novel?.novel_name ?? 'Novel')
   const signedIn = $derived(Boolean(data.session))
-  const prevChapter = $derived(chapter_number - 1)
-  const nextChapter = $derived(chapter_number + 1)
+  const chapterCount = $derived(Number(data.chapter_count))
+  let urlChapterNumber = $state(untrack(() => chapter_number))
+  let urlChapterName = $state(untrack(() => chapter_name))
+  const prevChapter = $derived(urlChapterNumber - 1)
+  const nextChapter = $derived(urlChapterNumber + 1)
+  const hasPrevChapter = $derived(prevChapter > 0)
+  const hasNextChapter = $derived(nextChapter <= chapterCount)
   const paragraphs = $derived(plainContentToParagraphs(chapter_content))
   const previewText = $derived.by(() => {
     const sample =
@@ -47,9 +56,11 @@
   $effect(() => {
     document.documentElement.dataset.readerTheme = pageSettings.theme
   })
-
-  const hasNextChapter = $derived(chapter_number < data.chapter_count)
-  const hasPrevChapter = $derived(prevChapter > 0)
+  $effect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--reader-font-size', `${pageSettings.fontSize}px`)
+    root.style.setProperty('--reader-line-height', String(pageSettings.lineHeight))
+  })
 
   let readNumbers = $state([...data.readChapterNumbers])
   let readerAlert = $state<string | null>(null)
@@ -60,9 +71,14 @@
   let undoPending = $state(false)
   let currentPending = $state(false)
   let currentAnnouncement = $state('')
-  let urlChapterNumber = $state(untrack(() => chapter_number))
-  let urlChapterName = $state(untrack(() => chapter_name))
+  let currentChapter = $state(
+    untrack(() => (signedIn ? Number(data.progress?.last_chapter_number ?? 0) : 0))
+  )
+  let lastSavedCurrentChapter = untrack(() => currentChapter)
+  let pendingCurrentSaves = 0
+  let currentSaveChain: Promise<void> = Promise.resolve()
   const urlChapterIsRead = $derived(readNumbers.includes(urlChapterNumber))
+  const urlChapterIsCurrent = $derived(currentChapter === urlChapterNumber)
 
   function pad2(value: number | string): string {
     return String(value).padStart(2, '0')
@@ -120,26 +136,44 @@
     })
   })
 
-  async function saveOpeningChapter(novelId: number, chapterNumberToSave: number) {
+  function queueCurrentChapterSave(novelId: number, targetChapter: number) {
+    if (!signedIn) return
+    currentChapter = targetChapter
+    pendingCurrentSaves += 1
+    currentPending = true
+    currentSaveChain = currentSaveChain.then(async () => {
+      try {
+        await saveCurrentChapter(novelId, targetChapter)
+        lastSavedCurrentChapter = targetChapter
+        readerAlert = null
+        deskError = null
+      } catch (error) {
+        console.error('Failed to save reading progress:', error)
+        if (currentChapter === targetChapter) {
+          currentChapter = lastSavedCurrentChapter
+          readerAlert = SAVE_ERROR
+        }
+      } finally {
+        pendingCurrentSaves -= 1
+        if (pendingCurrentSaves === 0) currentPending = false
+      }
+    })
+  }
+
+  function saveOpeningChapter(novelId: number, chapterNumberToSave: number) {
     setLocalStorageItem('lastReadNovelId', novelId)
     if (!signedIn) return
-    try {
-      await saveCurrentChapter(novelId, chapterNumberToSave)
-      readerAlert = null
-    } catch (error) {
-      console.error('Failed to save reading progress:', error)
-      readerAlert = SAVE_ERROR
-    }
+    queueCurrentChapterSave(novelId, chapterNumberToSave)
   }
 
   $effect(() => {
     const currentNovelId = novel_id
     const currentChapterNumber = chapter_number
     untrack(() => {
-      if (currentChapterNumber < data.chapter_count) {
+      if (currentChapterNumber < chapterCount) {
         preloadData(`/${currentNovelId}/${currentChapterNumber + 1}`)
       }
-      void saveOpeningChapter(currentNovelId, currentChapterNumber)
+      saveOpeningChapter(currentNovelId, currentChapterNumber)
       scrollPage('top')
     })
   })
@@ -162,13 +196,78 @@
   let isLoadingNext = $state(false)
   let loadNextError = $state<string | null>(null)
   let currentMaxChapter = $state(0)
-  let chaptersMetadata: ChapterMetadata[] = []
   let autoMarkedChapters: number[] = []
   let endObserver: IntersectionObserver | undefined
+  let visibilityObserver: IntersectionObserver | undefined
+  let sentinelEl = $state<HTMLElement | undefined>()
+  let streamId = 0
+  const chapterPrefetchCache = new SvelteMap<string, Promise<ChapterContent>>()
 
-  interface ChapterMetadata {
-    chapter_number: number
-    chapter_name: string
+  function chapterCacheKey(novelId: number, chapterNumberToCache: number): string {
+    return `${novelId}:${chapterNumberToCache}`
+  }
+
+  function canPrefetchNextChapter(): boolean {
+    if (typeof navigator === 'undefined') return false
+    if (navigator.onLine === false) return false
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) return false
+    return true
+  }
+
+  function scheduleIdle(task: () => void): () => void {
+    if (typeof window === 'undefined') return () => {}
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(task, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(task, 400)
+    return () => window.clearTimeout(id)
+  }
+
+  function fetchChapterContent(
+    novelId: number,
+    chapterNumberToFetch: number
+  ): Promise<ChapterContent> {
+    const key = chapterCacheKey(novelId, chapterNumberToFetch)
+    const existing = chapterPrefetchCache.get(key)
+    if (existing) return existing
+    const request = fetch(chapterContentUrl(novelId, chapterNumberToFetch))
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch chapter ${chapterNumberToFetch}`)
+        }
+        const payload = (await response.json()) as Partial<ChapterContent> | null
+        if (
+          !payload ||
+          typeof payload.chapter_number !== 'number' ||
+          typeof payload.chapter_name !== 'string' ||
+          typeof payload.chapter_content !== 'string'
+        ) {
+          throw new Error(`Invalid chapter data for chapter ${chapterNumberToFetch}`)
+        }
+        return {
+          chapter_number: payload.chapter_number,
+          chapter_name: payload.chapter_name,
+          chapter_content: payload.chapter_content
+        }
+      })
+      .catch((error) => {
+        chapterPrefetchCache.delete(key)
+        throw error
+      })
+    chapterPrefetchCache.set(key, request)
+    return request
+  }
+
+  function prefetchChapterContent(novelId: number, chapterNumberToPrefetch: number) {
+    if (!canPrefetchNextChapter()) return
+    if (chapterNumberToPrefetch < 1 || chapterNumberToPrefetch > chapterCount) return
+    const key = chapterCacheKey(novelId, chapterNumberToPrefetch)
+    if (chapterPrefetchCache.has(key)) return
+    void fetchChapterContent(novelId, chapterNumberToPrefetch)
+      .then((content) => cacheChapterContent(novelId, content))
+      .catch(() => {})
   }
 
   // Initialize loaded chapters with current chapter
@@ -177,6 +276,7 @@
     const name = chapter_name
     const content = chapter_content
     const chapterNovelId = novel_id
+    streamId += 1
     loadedChapters = [
       {
         number,
@@ -186,6 +286,7 @@
       }
     ]
     currentMaxChapter = number
+    isLoadingNext = false
     loadNextError = null
     urlChapterNumber = number
     urlChapterName = name
@@ -193,6 +294,76 @@
     undo = null
     deskError = null
     readerAlert = null
+    chapterPrefetchCache.clear()
+    void cacheChapterContent(chapterNovelId, {
+      chapter_number: number,
+      chapter_name: name,
+      chapter_content: content
+    })
+    return () => {
+      visibilityObserver?.disconnect()
+      visibilityObserver = undefined
+    }
+  })
+
+  $effect(() => {
+    if (!pageSettings.infiniteReading) return
+    const currentNovelId = novel_id
+    const nextChapterNumber = currentMaxChapter + 1
+    const totalChapters = chapterCount
+    if (nextChapterNumber < 1 || nextChapterNumber > totalChapters) return
+    return scheduleIdle(() => prefetchChapterContent(currentNovelId, nextChapterNumber))
+  })
+
+  $effect(() => {
+    if (pageSettings.infiniteReading) return
+    const currentNovelId = novel_id
+    const nextChapterNumber = urlChapterNumber + 1
+    const totalChapters = chapterCount
+    if (nextChapterNumber < 1 || nextChapterNumber > totalChapters) return
+    return scheduleIdle(() => prefetchChapterContent(currentNovelId, nextChapterNumber))
+  })
+
+  $effect(() => {
+    const currentNovelId = novel_id
+    return scheduleIdle(() => {
+      if (canPrefetchNextChapter()) prefetchChapterList(currentNovelId)
+    })
+  })
+
+  function prefetchList() {
+    prefetchChapterList(novel_id)
+  }
+
+  let wasInfiniteReading = untrack(() => pageSettings.infiniteReading)
+  $effect(() => {
+    const infinite = pageSettings.infiniteReading
+    const previous = wasInfiniteReading
+    wasInfiniteReading = infinite
+    if (previous && !infinite && urlChapterNumber !== chapter_number) {
+      void goto(`/${novel_id}/${urlChapterNumber}`, { replaceState: true }).catch((error) => {
+        console.error('Failed to navigate to active chapter:', error)
+      })
+    }
+  })
+
+  $effect(() => {
+    const node = sentinelEl
+    const maxChapter = currentMaxChapter
+    const totalChapters = chapterCount
+    const infinite = pageSettings.infiniteReading
+    if (!infinite || !node || maxChapter >= totalChapters) return
+    if (typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && pageSettings.infiniteReading) void loadNextFromButton()
+        }
+      },
+      { rootMargin: '900px 0px' }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
   })
 
   $effect(() => {
@@ -202,90 +373,134 @@
     }
   })
 
-  async function fetchChaptersMetadata() {
-    if (chaptersMetadata.length > 0) return
-    const response = await fetch(`/api/novel/${novel_id}/chapters`)
-    if (!response.ok) throw new Error('Failed to load chapter metadata')
-    chaptersMetadata = await response.json()
-  }
-
-  // Prefetch chapters metadata once
-  $effect(() => {
-    if (pageSettings.infiniteReading && chaptersMetadata.length === 0) {
-      fetchChaptersMetadata().catch((error) =>
-        console.error('Failed to prefetch chapters metadata:', error)
+  function getVisibilityObserver(): IntersectionObserver | undefined {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    if (!visibilityObserver) {
+      visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          const intersecting = entries.filter((entry) => entry.isIntersecting)
+          if (intersecting.length === 0) return
+          const entry = intersecting.reduce((best, current) =>
+            current.boundingClientRect.top < best.boundingClientRect.top ? current : best
+          )
+          const value = (entry.target as HTMLElement).dataset.chapterMarker
+          const number = value ? Number(value) : NaN
+          if (Number.isInteger(number)) handleVisibleChapter(number)
+        },
+        { rootMargin: '-112px 0px -65% 0px', threshold: 0 }
       )
     }
-  })
-
-  function findChapterMetadata(chapterNumber: number): ChapterMetadata | undefined {
-    return chaptersMetadata.find((chapter) => chapter.chapter_number === chapterNumber)
+    return visibilityObserver
   }
 
-  function parseChapterContentFromHTML(html: string): string {
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(html, 'text/html')
-    const articleElement = doc.querySelector('article.reader-body') ?? doc.querySelector('article')
-    const paragraphs = articleElement?.querySelectorAll('p')
-    return Array.from(paragraphs || [])
-      .map((paragraph) => paragraph.textContent)
-      .join('\n\n')
+  function handleVisibleChapter(nextNumber: number) {
+    if (!pageSettings.infiniteReading) return
+    if (nextNumber === urlChapterNumber) return
+    const chapter = loadedChapters.find((item) => item.number === nextNumber)
+    if (!chapter) return
+    urlChapterNumber = chapter.number
+    urlChapterName = chapter.name
+    replaceState(`/${chapter.novelId}/${chapter.number}`, { chapterNumber: chapter.number })
+    queueCurrentChapterSave(chapter.novelId, chapter.number)
   }
 
-  function updateChapterNavigation(nextNumber: number, nextName: string): void {
-    const newUrl = `/${novel_id}/${nextNumber}`
-    window.history.pushState({ chapterNumber: nextNumber }, '', newUrl)
-    document.title = `Chapter ${nextNumber}: ${nextName} · Blackbook`
-    urlChapterNumber = nextNumber
-    urlChapterName = nextName
+  function chapterVisibilitySensor(node: HTMLElement, chapterNumberToObserve: number) {
+    if (!pageSettings.infiniteReading) return
+    const observer = getVisibilityObserver()
+    if (!observer) return
+    node.dataset.chapterMarker = String(chapterNumberToObserve)
+    observer.observe(node)
+    return {
+      update(nextChapterNumber: number) {
+        node.dataset.chapterMarker = String(nextChapterNumber)
+      },
+      destroy() {
+        observer.unobserve(node)
+      }
+    }
   }
 
-  async function loadNextChapter(nextChapterNumber: number): Promise<void> {
-    await fetchChaptersMetadata()
-    const nextChapterData = findChapterMetadata(nextChapterNumber)
-    if (!nextChapterData) {
-      throw new Error(`Chapter ${nextChapterNumber} metadata is not available`)
-    }
-
-    const chapterResponse = await fetch(`/${novel_id}/${nextChapterNumber}`)
-    if (!chapterResponse.ok) {
-      throw new Error(`Failed to fetch chapter ${nextChapterNumber}`)
-    }
-
-    const html = await chapterResponse.text()
-    const content = parseChapterContentFromHTML(html)
-    if (!content) {
-      throw new Error(`Chapter ${nextChapterNumber} has no readable content`)
-    }
+  async function loadNextChapter(nextChapterNumber: number): Promise<boolean> {
+    const requestStream = streamId
+    const requestNovelId = novel_id
+    const chapterData = await fetchChapterContent(requestNovelId, nextChapterNumber)
+    const key = chapterCacheKey(requestNovelId, nextChapterNumber)
+    if (requestStream === streamId) chapterPrefetchCache.delete(key)
+    if (requestStream !== streamId) return false
 
     loadedChapters = [
       ...loadedChapters,
       {
         number: nextChapterNumber,
-        name: nextChapterData.chapter_name,
-        content,
-        novelId: novel_id
+        name: chapterData.chapter_name,
+        content: chapterData.chapter_content,
+        novelId: requestNovelId
       }
     ]
-
     currentMaxChapter = nextChapterNumber
-    updateChapterNavigation(nextChapterNumber, nextChapterData.chapter_name)
-    void saveOpeningChapter(novel_id, nextChapterNumber)
+    void cacheChapterContent(requestNovelId, {
+      chapter_number: nextChapterNumber,
+      chapter_name: chapterData.chapter_name,
+      chapter_content: chapterData.chapter_content
+    })
+    return true
   }
 
-  async function loadNextFromButton() {
-    if (isLoadingNext || currentMaxChapter >= data.chapter_count) return
+  async function loadNextFromButton(): Promise<boolean> {
+    if (isLoadingNext || currentMaxChapter >= chapterCount) return false
+    const nextChapterNumber = currentMaxChapter + 1
+    const requestStream = streamId
     isLoadingNext = true
     loadNextError = null
-    const nextChapterNumber = currentMaxChapter + 1
 
     try {
-      await loadNextChapter(nextChapterNumber)
+      return await loadNextChapter(nextChapterNumber)
     } catch (error) {
-      console.error('Failed to load next chapter:', error)
-      loadNextError = `Could not load chapter ${nextChapterNumber}. Try again.`
+      if (requestStream === streamId) {
+        console.error('Failed to load next chapter:', error)
+        loadNextError = `Could not load chapter ${nextChapterNumber}. Try again.`
+      }
+      return false
     } finally {
-      isLoadingNext = false
+      if (requestStream === streamId) isLoadingNext = false
+    }
+  }
+
+  function scrollToChapterMarker(chapterNumberToScroll: number): boolean {
+    const marker = document.querySelector<HTMLElement>(
+      `[data-chapter-marker="${chapterNumberToScroll}"]`
+    )
+    if (!marker) return false
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const top = marker.getBoundingClientRect().top + window.scrollY - 120
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
+    return true
+  }
+
+  async function handleChapterNavigationClick(event: MouseEvent, targetChapter: number) {
+    if (!pageSettings.infiniteReading) return
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return
+    }
+    if (loadedChapters.some((chapter) => chapter.number === targetChapter)) {
+      event.preventDefault()
+      scrollToChapterMarker(targetChapter)
+      return
+    }
+    if (targetChapter === currentMaxChapter + 1 && targetChapter <= chapterCount) {
+      event.preventDefault()
+      const requestStream = streamId
+      const loaded = await loadNextFromButton()
+      if (!loaded || requestStream !== streamId) return
+      await tick()
+      scrollToChapterMarker(targetChapter)
     }
   }
 
@@ -306,23 +521,15 @@
     updateChapterRead(target, !readNumbers.includes(target), 'reader')
   }
 
-  async function setUrlChapterCurrent() {
-    if (!signedIn || currentPending) return
+  function setUrlChapterCurrent() {
+    if (!signedIn) return
     const target = urlChapterNumber
-    currentPending = true
-    try {
-      await saveCurrentChapter(novel_id, target)
-      readerAlert = null
-      deskError = null
-      currentAnnouncement = ''
-      await tick()
+    if (currentChapter === target) return
+    queueCurrentChapterSave(novel_id, target)
+    currentAnnouncement = ''
+    void tick().then(() => {
       currentAnnouncement = `Chapter ${pad2(target)} is set as current.`
-    } catch (error) {
-      console.error('Failed to set current chapter:', error)
-      readerAlert = SAVE_ERROR
-    } finally {
-      currentPending = false
-    }
+    })
   }
 
   function toggleDialogChapterRead(chapterNumberToUpdate: number, isRead: boolean) {
@@ -406,34 +613,35 @@
       }
     }
   }
-
-  // Infinite scroll handler
-  async function handleScroll() {
-    if (!pageSettings.infiniteReading) return
-    if (isLoadingNext) return
-    if (currentMaxChapter >= data.chapter_count) return
-
-    const scrollPosition = window.scrollY + window.innerHeight
-    const documentHeight = document.documentElement.scrollHeight
-    const threshold = 4000
-
-    if (scrollPosition >= documentHeight - threshold) {
-      await loadNextFromButton()
-    }
-  }
-
-  // Add scroll listener when infinite reading is enabled
-  $effect(() => {
-    if (!pageSettings.infiniteReading) return
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  })
 </script>
 
 <svelte:head>
-  <title>{`Chapter ${chapter_number}: ${chapter_name} · Blackbook`}</title>
-  <meta name="description" content={`Chapter ${chapter_number}: ${chapter_name} · ${novelName}`} />
+  <title>{`Chapter ${urlChapterNumber}: ${urlChapterName} · Blackbook`}</title>
+  <meta
+    name="description"
+    content={`Chapter ${urlChapterNumber}: ${urlChapterName} · ${novelName}`}
+  />
+  <link
+    rel="preload"
+    href="{base}/fonts/source-serif-4-latin.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="preload"
+    href="{base}/fonts/source-serif-4-latin-ext.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="preload"
+    href="{base}/fonts/archivo-latin.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
 </svelte:head>
 
 <PageSettingsDialog open={openSettingsDialog} toggleDialogFn={toggleSettingsDialog} {previewText} />
@@ -441,6 +649,7 @@
   open={openChapterListDialog}
   toggleDialogFn={toggleChapterListDialog}
   novelId={novel_id}
+  {chapterCount}
   currentChapterNumber={urlChapterNumber}
   {signedIn}
   readChapterNumbers={readNumbers}
@@ -488,6 +697,7 @@
             class="toolbar-btn border-transparent px-1.5"
             aria-label="Previous chapter"
             title="Previous chapter"
+            onclick={(event) => handleChapterNavigationClick(event, prevChapter)}
           >
             <ChevronLeft size={17} aria-hidden="true" />
           </a>
@@ -498,6 +708,7 @@
             class="toolbar-btn border-transparent px-1.5"
             aria-label="Next chapter"
             title="Next chapter"
+            onclick={(event) => handleChapterNavigationClick(event, nextChapter)}
           >
             <ChevronRight size={17} aria-hidden="true" />
           </a>
@@ -505,7 +716,7 @@
         <button
           type="button"
           onclick={() => scrollPage('bottom')}
-          class="toolbar-btn border-transparent px-1.5"
+          class="toolbar-btn hidden border-transparent px-1.5 sm:inline-flex"
           aria-label="Scroll to chapter end"
           title="Scroll to chapter end"
         >
@@ -517,6 +728,9 @@
           class="toolbar-btn gap-1.5 px-1.5 sm:px-2"
           aria-label="Open table of contents"
           title="Table of contents"
+          onpointerenter={prefetchList}
+          onfocus={prefetchList}
+          onpointerdown={prefetchList}
         >
           <List size={15} aria-hidden="true" />
           <span class="hidden sm:inline">Contents</span>
@@ -527,8 +741,12 @@
             onclick={toggleUrlChapterRead}
             class="toolbar-btn gap-1.5 px-1.5 sm:px-2"
             aria-pressed={urlChapterIsRead}
-            aria-label={`Mark chapter ${urlChapterNumber} read`}
-            title={urlChapterIsRead ? 'Mark unread' : 'Mark read'}
+            aria-label={urlChapterIsRead
+              ? `Mark chapter ${urlChapterNumber} unread`
+              : `Mark chapter ${urlChapterNumber} read`}
+            title={urlChapterIsRead
+              ? `Mark chapter ${urlChapterNumber} unread`
+              : `Mark chapter ${urlChapterNumber} read`}
           >
             <Check size={15} aria-hidden="true" />
             <span class="hidden sm:inline">{urlChapterIsRead ? 'Read' : 'Mark read'}</span>
@@ -536,13 +754,18 @@
           <button
             type="button"
             onclick={setUrlChapterCurrent}
-            class="toolbar-btn gap-1.5 px-1.5 sm:px-2"
-            aria-label={`Set chapter ${urlChapterNumber} as current`}
-            title="Set current"
+            class="toolbar-btn hidden gap-1.5 px-1.5 sm:inline-flex sm:px-2"
+            aria-label={urlChapterIsCurrent
+              ? `Chapter ${urlChapterNumber} is current`
+              : `Set chapter ${urlChapterNumber} as current`}
+            title={urlChapterIsCurrent
+              ? `Chapter ${urlChapterNumber} is current`
+              : `Set chapter ${urlChapterNumber} as current`}
+            aria-busy={currentPending}
             disabled={currentPending}
           >
             <Bookmark size={15} aria-hidden="true" />
-            <span class="hidden sm:inline">Set current</span>
+            <span class="hidden sm:inline">{urlChapterIsCurrent ? 'Current' : 'Set current'}</span>
           </button>
         {/if}
         <button
@@ -620,6 +843,12 @@
       <div class="px-5 py-7 sm:px-10 sm:py-9">
         {#if pageSettings.infiniteReading && loadedChapters.length > 0}
           {#each loadedChapters as loadedChapter, index (loadedChapter.number)}
+            <div
+              class="h-px w-full"
+              data-chapter-marker={loadedChapter.number}
+              aria-hidden="true"
+              use:chapterVisibilitySensor={loadedChapter.number}
+            ></div>
             {#if index > 0}
               <div
                 class="mx-auto mb-5 max-w-[68ch] border-t pt-8"
@@ -638,7 +867,7 @@
             <article
               lang="vi"
               class="reader-body dropcap"
-              style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+              style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
               aria-label={`Chapter ${loadedChapter.number}: ${loadedChapter.name}`}
             >
               {#each plainContentToParagraphs(loadedChapter.content) as paragraph, paragraphIndex (paragraphIndex)}
@@ -654,36 +883,39 @@
             {/if}
           {/each}
 
-          {#if currentMaxChapter < data.chapter_count}
-            <div
-              class="mx-auto mt-8 max-w-[68ch] border-t pt-6 text-center"
-              style="border-color: var(--reader-rule);"
-            >
-              {#if loadNextError}
-                <p
-                  role="alert"
-                  class="mb-3 font-reading text-sm"
-                  style="color: var(--reader-accent);"
-                >
-                  {loadNextError}
-                </p>
-              {/if}
-              <button
-                type="button"
-                class="reader-btn"
-                onclick={loadNextFromButton}
-                disabled={isLoadingNext}
+          {#if currentMaxChapter < chapterCount}
+            <div bind:this={sentinelEl} class="h-px w-full" aria-hidden="true"></div>
+            {#if isLoadingNext}
+              <div
+                class="mx-auto mt-8 max-w-[68ch] border-t pt-6 text-center"
+                style="border-color: var(--reader-rule);"
+                role="status"
+                aria-live="polite"
               >
-                {#if isLoadingNext}
-                  Loading chapter {currentMaxChapter + 1}…
-                {:else}
-                  Load chapter {currentMaxChapter + 1}
+                <p class="reader-note">Loading chapter {currentMaxChapter + 1}…</p>
+              </div>
+            {:else}
+              <div
+                class="mx-auto mt-8 max-w-[68ch] border-t pt-6 text-center"
+                style="border-color: var(--reader-rule);"
+              >
+                {#if loadNextError}
+                  <p
+                    role="alert"
+                    class="mb-3 font-reading text-sm"
+                    style="color: var(--reader-accent);"
+                  >
+                    {loadNextError}
+                  </p>
                 {/if}
-              </button>
-              <p class="mt-3 font-reading text-sm" style="color: var(--reader-muted);">
-                Infinite reading is on. Scroll down or load the next chapter now.
-              </p>
-            </div>
+                <button type="button" class="reader-btn" onclick={() => void loadNextFromButton()}>
+                  Load chapter {currentMaxChapter + 1}
+                </button>
+                <p class="mt-3 font-reading text-sm" style="color: var(--reader-muted);">
+                  Infinite reading is on. Scroll down or load the next chapter now.
+                </p>
+              </div>
+            {/if}
           {:else}
             <div
               class="mx-auto mt-8 max-w-[68ch] border-t pt-8 text-center"
@@ -708,7 +940,7 @@
           <article
             lang="vi"
             class="reader-body dropcap"
-            style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+            style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
             aria-label={`Chapter ${chapter_number}: ${chapter_name}`}
           >
             {#if paragraphs.length > 0}

@@ -40,10 +40,15 @@ export async function setCurrentChapter(userId: number, novelId: number, chapter
     if (!chapter) throw new Error('Chapter not found.')
 
     const progress = await getProgress(novelId, userId)
+    const updatedAt = Date.now()
     if (progress) {
       await db
         .update(progressTable)
-        .set({ last_chapter_number: chapterNumber, last_chapter_name: chapter.chapter_name })
+        .set({
+          last_chapter_number: chapterNumber,
+          last_chapter_name: chapter.chapter_name,
+          updated_at: updatedAt
+        })
         .where(eq(progressTable.id, progress.id))
       return
     }
@@ -52,7 +57,8 @@ export async function setCurrentChapter(userId: number, novelId: number, chapter
       last_chapter_number: chapterNumber,
       last_chapter_name: chapter.chapter_name,
       novel_id: novelId,
-      user_id: userId
+      user_id: userId,
+      updated_at: updatedAt
     })
   } catch (error) {
     if (error instanceof Error && error.message === 'Chapter not found.') throw error

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, getTableColumns, sql } from 'drizzle-orm'
 
 import { db } from '..'
 import { chapterReadsTable, chaptersTable, novelsTable, progressTable, usersTable } from '../schema'
@@ -29,13 +29,16 @@ export async function getAllNovels(): Promise<INovel[]> {
 }
 
 export async function getNovelFromId(id: number) {
-  const result = await db.select().from(novelsTable).where(eq(novelsTable.id, id))
+  const [novel] = await db
+    .select({
+      ...getTableColumns(novelsTable),
+      chapter_count: sql<number>`(select count(*) from chapters where chapters.novel_id = novels.id)`
+    })
+    .from(novelsTable)
+    .where(eq(novelsTable.id, id))
+    .limit(1)
 
-  const chapter_count_query = await db
-    .select({ count: count() })
-    .from(chaptersTable)
-    .where(eq(chaptersTable.novel_id, id))
-  return { ...result[0], chapter_count: chapter_count_query[0].count }
+  return novel ?? null
 }
 
 export async function getChapter({
@@ -98,11 +101,18 @@ export async function getUserProgress(userId: number) {
     .from(progressTable)
     .innerJoin(novelsTable, eq(progressTable.novel_id, novelsTable.id))
     .where(eq(progressTable.user_id, userId))
-    .orderBy(desc(progressTable.id))
+    .orderBy(desc(progressTable.updated_at), desc(progressTable.id))
 }
 
-export async function getChaptersList(novelId: number) {
-  return await db
+export async function getChaptersList(
+  novelId: number,
+  options?: { limit?: number; offset?: number; order?: 'asc' | 'desc' }
+) {
+  const order =
+    options?.order === 'asc'
+      ? asc(chaptersTable.chapter_number)
+      : desc(chaptersTable.chapter_number)
+  const query = db
     .select({
       id: chaptersTable.id,
       chapter_name: chaptersTable.chapter_name,
@@ -110,7 +120,18 @@ export async function getChaptersList(novelId: number) {
     })
     .from(chaptersTable)
     .where(eq(chaptersTable.novel_id, novelId))
-    .orderBy(desc(chaptersTable.chapter_number))
+    .orderBy(order)
+
+  if (options?.limit !== undefined && options?.offset !== undefined) {
+    return await query.limit(options.limit).offset(options.offset)
+  }
+  if (options?.limit !== undefined) {
+    return await query.limit(options.limit)
+  }
+  if (options?.offset !== undefined) {
+    return await query.limit(-1).offset(options.offset)
+  }
+  return await query
 }
 
 export async function getReadChapterNumbers(userId: number, novelId: number) {
@@ -128,25 +149,4 @@ export async function getReadChapterNumbers(userId: number, novelId: number) {
     .orderBy(chapterReadsTable.chapter_number)
 
   return rows.map((row) => row.chapter_number)
-}
-
-export async function getReadCount(userId: number, novelId: number) {
-  try {
-    const [row] = await db
-      .select({ count: count() })
-      .from(chapterReadsTable)
-      .innerJoin(
-        chaptersTable,
-        and(
-          eq(chaptersTable.novel_id, chapterReadsTable.novel_id),
-          eq(chaptersTable.chapter_number, chapterReadsTable.chapter_number)
-        )
-      )
-      .where(and(eq(chapterReadsTable.user_id, userId), eq(chapterReadsTable.novel_id, novelId)))
-
-    return Number(row?.count ?? 0)
-  } catch (error) {
-    console.error('Failed to read chapter count:', error)
-    throw new Error('Failed to read chapter count.')
-  }
 }

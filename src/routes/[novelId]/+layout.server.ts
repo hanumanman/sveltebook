@@ -1,32 +1,30 @@
-import {
-  getNovelFromId,
-  getProgress,
-  getReadChapterNumbers,
-  getReadCount
-} from '$lib/server/db/queries/select'
+import { getNovelFromId, getProgress, getReadChapterNumbers } from '$lib/server/db/queries/select'
+import { parsePositiveInt } from '$lib/utils'
 import { error } from '@sveltejs/kit'
 
 import type { LayoutServerLoad } from './$types'
 
 export const load: LayoutServerLoad = async ({ params, locals }) => {
-  const novelId = parseInt(params.novelId)
-  if (isNaN(novelId)) {
+  const novelId = parsePositiveInt(params.novelId)
+  if (novelId === null) {
     error(404, { message: 'Invalid novel id' })
   }
+
   const novel = await getNovelFromId(novelId)
-  if (!novel.id) {
-    return error(500, { message: 'Novel not found' })
+  if (!novel) {
+    error(404, { message: 'Novel not found' })
   }
 
   const userId = locals.user?.id
-  if (!userId) {
-    return { novel, progress: null, readChapterNumbers: [], readCount: 0 }
-  }
+  const progressPromise = userId ? getProgress(novelId, userId) : Promise.resolve(null)
+  const readChapterNumbersPromise = userId
+    ? getReadChapterNumbers(userId, novelId)
+    : Promise.resolve<number[]>([])
 
-  const [progress, readChapterNumbers, readCount] = await Promise.all([
-    getProgress(novelId, userId),
-    getReadChapterNumbers(userId, novelId),
-    getReadCount(userId, novelId)
+  const [progress, readChapterNumbers] = await Promise.all([
+    progressPromise,
+    readChapterNumbersPromise
   ])
-  return { novel, progress, readChapterNumbers, readCount }
+
+  return { novel, progress, readChapterNumbers }
 }

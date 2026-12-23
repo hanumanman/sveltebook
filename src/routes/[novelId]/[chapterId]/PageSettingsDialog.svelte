@@ -149,11 +149,11 @@
         >
           Theme
         </h3>
-        <div class="mt-3 grid grid-cols-5 gap-2">
+        <div class="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
           {#each themesArray as { key, value } (key)}
             <button
               type="button"
-              class="flex h-15 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[2px] border px-1 transition-colors {pageSettings.theme ===
+              class="flex min-h-15 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[2px] border px-0.5 py-1 transition-colors {pageSettings.theme ===
               key
                 ? 'border-stamp ring-2 ring-stamp ring-offset-2 ring-offset-sheet'
                 : 'border-line-strong hover:border-ink-muted'}"
@@ -167,7 +167,7 @@
             >
               <span class="font-reading text-base leading-none font-semibold">Aa</span>
               <span
-                class="max-w-full truncate font-label text-[0.5rem] font-semibold tracking-[0.04em] uppercase"
+                class="w-full max-w-full text-center font-label text-[0.5rem] leading-[1.15] font-semibold tracking-[0.02em] break-words uppercase"
               >
                 {value.label}
               </span>
@@ -184,7 +184,7 @@
           <p
             lang={previewText?.trim() ? 'vi' : undefined}
             class="line-clamp-3 font-reading"
-            style="font-size: {pageSettings.fontSize}px; line-height: {pageSettings.lineHeight};"
+            style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
           >
             {previewCopy}
           </p>

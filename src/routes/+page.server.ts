@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
   const [progress, latestChapters] = await Promise.all([
     locals.user ? getUserProgress(locals.user.id) : Promise.resolve([]),
-    novels[0] ? getChaptersList(novels[0].id).then((chapters) => chapters.slice(0, 3)) : []
+    novels[0] ? getChaptersList(novels[0].id, { limit: 3 }) : []
   ])
 
   return { novels, progress, latestChapters }

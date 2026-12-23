@@ -1,19 +1,20 @@
 import { setCurrentChapter } from '$lib/server/db/queries/inserts'
 import { getChapter } from '$lib/server/db/queries/select'
+import { parsePositiveInt } from '$lib/utils'
 import { error, fail } from '@sveltejs/kit'
 
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ params, parent }) => {
-  const chapterId = parseInt(params.chapterId)
-  const novelId = parseInt(params.novelId)
-  if (isNaN(chapterId) || isNaN(novelId)) {
+  const chapterId = parsePositiveInt(params.chapterId)
+  const novelId = parsePositiveInt(params.novelId)
+  if (chapterId === null || novelId === null) {
     error(404, { message: 'Invalid chapter or novel id' })
   }
   const chapter = await getChapter({ chapter_number: chapterId, novelID: novelId })
 
   if (!chapter) {
-    return error(500, { message: 'Chapter not found' })
+    error(404, { message: 'Chapter not found' })
   }
 
   const {
@@ -36,10 +37,12 @@ export const actions: Actions = {
     }
 
     const formData = await event.request.formData()
-    const chapterNumber = parseInt(formData.get('chapterNumber') as string)
-    const novelId = parseInt(event.params.novelId)
+    const chapterNumberValue = formData.get('chapterNumber')
+    const chapterNumber =
+      typeof chapterNumberValue === 'string' ? parsePositiveInt(chapterNumberValue) : null
+    const novelId = parsePositiveInt(event.params.novelId)
 
-    if (isNaN(novelId) || isNaN(chapterNumber)) {
+    if (novelId === null || chapterNumber === null) {
       return fail(400, { message: 'Invalid chapter.' })
     }
 

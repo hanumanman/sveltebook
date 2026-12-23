@@ -187,11 +187,13 @@
       <button
         type="button"
         class={cn(
-          'grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line bg-sheet transition-colors hover:border-line-strong hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50',
+          'row-control-btn grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line bg-sheet transition-colors hover:border-line-strong hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50',
           isRead ? 'text-stamp' : 'text-ink'
         )}
         aria-pressed={isRead}
-        aria-label={`Mark chapter ${chapterNumber} read`}
+        aria-label={isRead
+          ? `Mark chapter ${chapterNumber} unread`
+          : `Mark chapter ${chapterNumber} read`}
         title={isRead
           ? `Mark chapter ${chapterNumber} unread`
           : `Mark chapter ${chapterNumber} read`}
@@ -205,7 +207,7 @@
       <button
         bind:this={triggerEl}
         type="button"
-        class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line bg-sheet text-ink transition-colors hover:border-line-strong hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        class="row-control-btn grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line bg-sheet text-ink transition-colors hover:border-line-strong hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
         aria-label={`Chapter actions for chapter ${chapterNumber}`}
         title="Chapter actions"
         aria-haspopup="menu"

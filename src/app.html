@@ -435,14 +435,41 @@
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', dark ? '#101417' : '#f3f2ee')
+        const readerThemes = [
+          'default',
+          'dark',
+          'night',
+          'amber',
+          'twilight',
+          'sepia',
+          'mint',
+          'lavender',
+          'sand',
+          'eink'
+        ]
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+        let settings = null
         try {
-          const settings = JSON.parse(localStorage.getItem('pageSettings') || 'null')
-          if (settings && typeof settings.theme === 'string') {
-            document.documentElement.dataset.readerTheme = settings.theme
-          }
+          settings = JSON.parse(localStorage.getItem('pageSettings') || 'null')
         } catch {
-          // Keep the default reader theme.
+          settings = null
         }
+        const root = document.documentElement
+        let fontSize = 18
+        let lineHeight = 1.65
+        if (settings && typeof settings === 'object') {
+          if (typeof settings.theme === 'string' && readerThemes.includes(settings.theme)) {
+            root.dataset.readerTheme = settings.theme
+          }
+          if (typeof settings.fontSize === 'number' && Number.isFinite(settings.fontSize)) {
+            fontSize = clamp(settings.fontSize, 14, 28)
+          }
+          if (typeof settings.lineHeight === 'number' && Number.isFinite(settings.lineHeight)) {
+            lineHeight = clamp(settings.lineHeight, 1.2, 2.4)
+          }
+        }
+        root.style.setProperty('--reader-font-size', fontSize + 'px')
+        root.style.setProperty('--reader-line-height', String(lineHeight))
       })()
     </script>
     %sveltekit.head%
