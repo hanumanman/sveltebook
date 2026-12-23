@@ -5,7 +5,9 @@ const sw = self as unknown as ServiceWorkerGlobalScope
 const CACHE_PREFIX = 'blackbook-'
 const CACHE_NAME = `${CACHE_PREFIX}${version}`
 const OFFLINE_URL = '/offline.html'
-const PRECACHE = new Set([...build, ...files])
+// Apple startup images are only used by iOS during launch, before the service
+// worker runs. Do not precache them.
+const PRECACHE = new Set([...build, ...files].filter((path) => !path.startsWith('/apple-splash-')))
 
 const NETWORK_ONLY_PREFIXES = ['/api/', '/login', '/logout']
 

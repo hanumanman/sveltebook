@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { dev } from '$app/environment'
   import { navigating } from '$app/state'
   import Footer from '$lib/components/Footer.svelte'
   import Header from '$lib/components/Header.svelte'
   import LoadingPage from '$lib/components/LoadingPage.svelte'
+  import { onMount } from 'svelte'
 
   import '../app.css'
   import type { LayoutProps } from './$types'
@@ -11,6 +13,12 @@
   const session = $derived(data.session ?? null)
   const user = $derived(data.user ?? null)
   const isNavigating = $derived(navigating?.to != null)
+
+  onMount(() => {
+    if (!dev && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js').catch(() => {})
+    }
+  })
 </script>
 
 <div class="flex min-h-dvh flex-col bg-field text-ink">
