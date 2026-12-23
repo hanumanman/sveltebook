@@ -712,13 +712,16 @@
   opacity: 0.65;
 }
 
-main:focus {
+main:focus,
+main:focus-visible {
   outline: none;
 }
 
-main:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: -2px;
+main h1[tabindex='-1']:focus,
+main h1[tabindex='-1']:focus-visible,
+.modal-dialog:focus,
+.modal-dialog:focus-visible {
+  outline: none;
 }
 
 @media (pointer: coarse) {

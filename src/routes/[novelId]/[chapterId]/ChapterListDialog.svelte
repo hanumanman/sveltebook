@@ -58,7 +58,6 @@
 
   let dialogEl: HTMLDialogElement | undefined = $state()
   let searchInputEl: HTMLInputElement | undefined = $state()
-  let titleEl: HTMLHeadingElement | undefined = $state()
   let listContainerEl: HTMLDivElement | undefined = $state()
   let searchQuery = $state('')
   let chapters = $state<ChapterListItem[]>([])
@@ -134,9 +133,9 @@
     void tick().then(() => {
       if (cancelled) return
       if (window.matchMedia('(min-width: 640px)').matches) {
-        searchInputEl?.focus()
+        searchInputEl?.focus({ preventScroll: true })
       } else {
-        titleEl?.focus()
+        dialogEl?.focus({ preventScroll: true })
       }
     })
     return () => {
@@ -254,6 +253,7 @@
   class="modal-dialog"
   style="width: min(600px, calc(100vw - 2rem));"
   aria-labelledby="chapter-list-title"
+  tabindex="-1"
   onclick={handleBackdropClick}
   onclose={handleDialogClose}
 >
@@ -262,9 +262,7 @@
   >
     <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
       <h2
-        bind:this={titleEl}
         id="chapter-list-title"
-        tabindex="-1"
         class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]"
       >
         Table of contents
