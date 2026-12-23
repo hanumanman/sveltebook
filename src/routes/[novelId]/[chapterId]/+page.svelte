@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { invalidateAll, preloadData } from '$app/navigation'
+  import { preloadData } from '$app/navigation'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
   import { setLocalStorageItem } from '$lib/utils/localStorage'
@@ -63,8 +63,6 @@
   let urlChapterNumber = $state(untrack(() => chapter_number))
   let urlChapterName = $state(untrack(() => chapter_name))
   const urlChapterIsRead = $derived(readNumbers.includes(urlChapterNumber))
-  let refreshPromise: Promise<void> | null = null
-  let refreshQueued = false
 
   function pad2(value: number | string): string {
     return String(value).padStart(2, '0')
@@ -95,36 +93,12 @@
     readNumbers = next
   }
 
-  function refreshProgress(): Promise<void> {
-    if (refreshPromise) {
-      refreshQueued = true
-      return refreshPromise
-    }
-    refreshQueued = false
-    const run = async () => {
-      do {
-        refreshQueued = false
-        try {
-          await invalidateAll()
-        } catch (error) {
-          console.error('Failed to refresh progress:', error)
-        }
-      } while (refreshQueued)
-    }
-    refreshPromise = run().finally(() => {
-      refreshPromise = null
-      if (refreshQueued) void refreshProgress()
-    })
-    return refreshPromise
-  }
-
   type ProgressSurface = 'reader' | 'desk'
 
   const readQueue = createChapterReadQueue<ProgressSurface>({
     save: (chapterNumber, isRead) => saveChapterRead(novel_id, chapterNumber, isRead),
     onPendingChange: (pending) => {
       pendingReads = pending
-      if (!pending) void refreshProgress()
     },
     onRollback: setLocalRead,
     onSaved: () => {
@@ -343,7 +317,6 @@
       currentAnnouncement = ''
       await tick()
       currentAnnouncement = `Chapter ${pad2(target)} is set as current.`
-      await refreshProgress()
     } catch (error) {
       console.error('Failed to set current chapter:', error)
       readerAlert = SAVE_ERROR
@@ -375,7 +348,6 @@
       deskError = SAVE_ERROR
     } finally {
       bulkPending = false
-      void refreshProgress()
     }
   }
 
@@ -400,7 +372,6 @@
       deskError = SAVE_ERROR
     } finally {
       undoPending = false
-      void refreshProgress()
     }
   }
 

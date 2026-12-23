@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { invalidateAll } from '$app/navigation'
   import BookCover from '$lib/components/BookCover.svelte'
   import Button from '$lib/components/Button.svelte'
   import ChapterRowControls from '$lib/components/ChapterRowControls.svelte'
@@ -57,8 +56,6 @@
   let bulkPending = $state(false)
   let undo = $state<BulkUndo | null>(null)
   let undoPending = $state(false)
-  let refreshPromise: Promise<void> | null = null
-  let refreshQueued = false
 
   $effect(() => {
     if (id) {
@@ -101,34 +98,10 @@
     readNumbers = next
   }
 
-  function refreshProgress(): Promise<void> {
-    if (refreshPromise) {
-      refreshQueued = true
-      return refreshPromise
-    }
-    refreshQueued = false
-    const run = async () => {
-      do {
-        refreshQueued = false
-        try {
-          await invalidateAll()
-        } catch (error) {
-          console.error('Failed to refresh progress:', error)
-        }
-      } while (refreshQueued)
-    }
-    refreshPromise = run().finally(() => {
-      refreshPromise = null
-      if (refreshQueued) void refreshProgress()
-    })
-    return refreshPromise
-  }
-
   const readQueue = createChapterReadQueue({
     save: (chapterNumber, isRead) => saveChapterRead(id, chapterNumber, isRead),
     onPendingChange: (pending) => {
       pendingReads = pending
-      if (!pending) void refreshProgress()
     },
     onRollback: setLocalRead,
     onSaved: () => {
@@ -173,7 +146,6 @@
       progressError = SAVE_ERROR
     } finally {
       bulkPending = false
-      void refreshProgress()
     }
   }
 
@@ -197,7 +169,6 @@
       progressError = SAVE_ERROR
     } finally {
       undoPending = false
-      void refreshProgress()
     }
   }
 </script>
