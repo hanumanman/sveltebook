@@ -2,8 +2,8 @@
   <p class="sr-only">Loading novel…</p>
 
   <div class="flex items-center justify-between gap-4 border-b border-line pb-2.5">
-    <div class="skeleton h-3 w-20"></div>
-    <div class="skeleton h-3 w-24"></div>
+    <div class="skeleton h-[13px] w-20"></div>
+    <div class="skeleton h-[13px] w-24"></div>
   </div>
 
   <div
@@ -18,26 +18,31 @@
 
     <div class="min-w-0" aria-hidden="true">
       <div class="skeleton h-12 w-4/5"></div>
-      <div class="mt-3 skeleton h-4 w-40"></div>
-      <div class="mt-3 flex gap-1.5">
+      <div class="skeleton mt-3 h-5 w-40"></div>
+      <div class="mt-3 flex flex-wrap gap-1.5">
         <div class="skeleton h-5 w-16"></div>
         <div class="skeleton h-5 w-20"></div>
       </div>
 
       <div class="mt-6 border-t border-line pt-4">
-        <div class="skeleton h-8 w-44"></div>
-        <div class="mt-3 space-y-2.5">
-          <div class="skeleton h-4 w-full"></div>
-          <div class="skeleton h-4 w-11/12"></div>
-          <div class="skeleton h-4 w-3/4"></div>
+        <div class="skeleton h-[30px] w-44"></div>
+        <div class="mt-2 space-y-2.5">
+          <div class="skeleton h-5 w-full"></div>
+          <div class="skeleton h-5 w-11/12"></div>
+          <div class="skeleton h-5 w-full"></div>
+          <div class="skeleton h-5 w-5/6"></div>
+          <div class="skeleton h-5 w-2/3"></div>
         </div>
       </div>
 
-      <div class="mt-6 overflow-hidden rounded-[2px] border border-line-strong bg-stock">
-        <div class="h-9 bg-band"></div>
-        <div class="space-y-3 px-4 py-4 sm:px-5 sm:py-5">
+      <div
+        class="mt-6 flex h-[208px] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-stock"
+      >
+        <div class="h-[35px] shrink-0 bg-band"></div>
+        <div class="flex-1 space-y-3 px-4 py-4 sm:px-5 sm:py-5">
           <div class="skeleton h-7 w-48"></div>
           <div class="skeleton h-4 w-2/3"></div>
+          <div class="skeleton h-4 w-5/6"></div>
           <div class="skeleton h-10 w-44"></div>
         </div>
       </div>

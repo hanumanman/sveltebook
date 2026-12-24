@@ -162,6 +162,7 @@
     background-color: var(--color-field);
     color: var(--color-ink);
     color-scheme: light;
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
 

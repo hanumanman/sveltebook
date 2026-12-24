@@ -22,12 +22,12 @@
         style="border-color: var(--reader-rule);"
       >
         <div class="mx-auto max-w-[68ch]">
-          <div class="skeleton h-3 w-32"></div>
-          <div class="mt-3 flex items-end gap-4">
-            <div class="skeleton h-12 w-16"></div>
-            <div class="min-w-0 flex-1 space-y-2 pb-0.5">
-              <div class="skeleton h-3 w-24"></div>
-              <div class="skeleton h-7 w-3/4"></div>
+          <div class="skeleton h-[14px] w-32"></div>
+          <div class="mt-2.5 flex items-end gap-4">
+            <div class="skeleton h-[50px] w-16"></div>
+            <div class="min-w-0 flex-1 pb-0.5">
+              <div class="skeleton h-[14px] w-24"></div>
+              <div class="skeleton mt-1 h-[38px] w-3/4"></div>
             </div>
           </div>
         </div>

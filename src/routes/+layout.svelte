@@ -92,10 +92,10 @@
       const heading = main.querySelector<HTMLElement>('h1')
       if (heading) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-        heading.focus()
+        heading.focus({ preventScroll: true })
         return
       }
-      main.focus()
+      main.focus({ preventScroll: true })
     })
   })
 </script>
