@@ -95,12 +95,13 @@ async function handleChapterContent(request: Request, pathname: string): Promise
 }
 
 sw.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll([...PRECACHE]))
-      .then(() => sw.skipWaiting())
-  )
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([...PRECACHE])))
+})
+
+sw.addEventListener('message', (event: ExtendableMessageEvent) => {
+  if (event.data && typeof event.data === 'object' && event.data.type === 'SKIP_WAITING') {
+    event.waitUntil(sw.skipWaiting())
+  }
 })
 
 sw.addEventListener('activate', (event) => {

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { dev } from '$app/environment'
   import { afterNavigate } from '$app/navigation'
   import { navigating } from '$app/state'
   import Footer from '$lib/components/Footer.svelte'
   import Header from '$lib/components/Header.svelte'
-  import { onMount, tick } from 'svelte'
+  import PwaUpdatePrompt from '$lib/components/PwaUpdatePrompt.svelte'
+  import { tick } from 'svelte'
 
   import '../app.css'
   import type { LayoutProps } from './$types'
@@ -98,12 +98,6 @@
       main.focus()
     })
   })
-
-  onMount(() => {
-    if (!dev && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/service-worker.js').catch(() => {})
-    }
-  })
 </script>
 
 <svelte:window onclickcapture={handleClickCapture} />
@@ -128,3 +122,5 @@
 
   <Footer />
 </div>
+
+<PwaUpdatePrompt />
