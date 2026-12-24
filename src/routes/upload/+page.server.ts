@@ -7,9 +7,8 @@ import { and, eq } from 'drizzle-orm'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async () => {
-  const novels = await getAllNovels()
   return {
-    novels
+    novels: getAllNovels()
   }
 }
 

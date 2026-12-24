@@ -5,27 +5,15 @@ import { error, fail } from '@sveltejs/kit'
 
 import type { Actions, PageServerLoad } from './$types'
 
-export const load: PageServerLoad = async ({ params, parent }) => {
+export const load: PageServerLoad = async ({ params }) => {
   const chapterId = parsePositiveInt(params.chapterId)
   const novelId = parsePositiveInt(params.novelId)
   if (chapterId === null || novelId === null) {
     error(404, { message: 'Invalid chapter or novel id' })
   }
-  const chapter = await getChapter({ chapter_number: chapterId, novelID: novelId })
-
-  if (!chapter) {
-    error(404, { message: 'Chapter not found' })
-  }
-
-  const {
-    novel: { chapter_count },
-    progress
-  } = await parent()
 
   return {
-    chapter,
-    chapter_count,
-    progress
+    chapter: getChapter({ chapter_number: chapterId, novelID: novelId })
   }
 }
 

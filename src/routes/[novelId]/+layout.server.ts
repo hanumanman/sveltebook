@@ -10,21 +10,13 @@ export const load: LayoutServerLoad = async ({ params, locals }) => {
     error(404, { message: 'Invalid novel id' })
   }
 
-  const novel = await getNovelFromId(novelId)
-  if (!novel) {
-    error(404, { message: 'Novel not found' })
-  }
-
   const userId = locals.user?.id
-  const progressPromise = userId ? getProgress(novelId, userId) : Promise.resolve(null)
-  const readChapterNumbersPromise = userId
-    ? getReadChapterNumbers(userId, novelId)
-    : Promise.resolve<number[]>([])
 
-  const [progress, readChapterNumbers] = await Promise.all([
-    progressPromise,
-    readChapterNumbersPromise
-  ])
-
-  return { novel, progress, readChapterNumbers }
+  return {
+    novel: getNovelFromId(novelId),
+    progress: userId ? getProgress(novelId, userId) : Promise.resolve(null),
+    readChapterNumbers: userId
+      ? getReadChapterNumbers(userId, novelId)
+      : Promise.resolve<number[]>([])
+  }
 }

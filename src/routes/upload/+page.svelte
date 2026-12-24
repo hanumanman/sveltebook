@@ -189,11 +189,17 @@
               required
             >
               <option value="" disabled>Choose a book</option>
-              {#each data.novels as novel (novel.id)}
-                <option lang="vi" value={String(novel.id)}
-                  >{novel.novel_name} (ID: {novel.id})</option
-                >
-              {/each}
+              {#await data.novels}
+                <option value="" disabled>Loading novels…</option>
+              {:then novels}
+                {#each novels as novel (novel.id)}
+                  <option lang="vi" value={String(novel.id)}
+                    >{novel.novel_name} (ID: {novel.id})</option
+                  >
+                {/each}
+              {:catch}
+                <option value="" disabled>Could not load novels</option>
+              {/await}
             </select>
           </div>
 
