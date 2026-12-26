@@ -95,11 +95,7 @@
 </script>
 
 {#if updateAvailable}
-  <div
-    class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-xl"
-    role="status"
-    aria-live="polite"
-  >
+  <div class="toast-bottom fixed inset-x-4 z-50 mx-auto max-w-xl" role="status" aria-live="polite">
     <div
       class="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-line-strong bg-sheet px-4 py-3 text-ink"
     >

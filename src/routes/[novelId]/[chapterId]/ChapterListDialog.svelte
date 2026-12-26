@@ -242,7 +242,7 @@
   onclose={handleDialogClose}
 >
   <div
-    class="flex h-[min(42rem,calc(100dvh-2rem))] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
+    class="modal-panel-chapters flex flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
   >
     <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
       <h2
@@ -310,7 +310,7 @@
       </div>
     </div>
 
-    <div bind:this={listContainerEl} class="flex-1 overflow-y-auto">
+    <div bind:this={listContainerEl} class="min-h-0 flex-1 overflow-y-auto">
       {#if loading}
         <div class="space-y-1 px-5 py-3" role="status" aria-label="Loading chapters">
           {#each { length: 6 } as _, index (index)}

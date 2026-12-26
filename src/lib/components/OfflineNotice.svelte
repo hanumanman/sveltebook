@@ -22,7 +22,8 @@
 
 {#if offline}
   <div
-    class="pointer-events-none fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 z-40 max-w-[min(22rem,calc(100vw-2rem))]"
+    class="toast-bottom pointer-events-none fixed left-4 z-40 max-w-[min(22rem,calc(100vw-2rem))]"
+    style="--toast-gap: max(0.75rem, env(safe-area-inset-bottom, 0px))"
     role="status"
     aria-live="polite"
   >

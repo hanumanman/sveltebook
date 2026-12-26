@@ -159,6 +159,8 @@
 
 @layer base {
   html {
+    --app-height: 100dvh;
+    --app-top: 0px;
     background-color: var(--color-field);
     color: var(--color-ink);
     color-scheme: light;
@@ -252,13 +254,16 @@
   }
 
   dialog.modal-dialog {
+    --modal-max-height: calc(
+      var(--app-height) - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
     width: min(720px, calc(100vw - 2rem));
     max-width: none;
-    max-height: calc(100dvh - 2rem);
+    max-height: var(--modal-max-height);
     margin: auto;
     padding: 0;
     border: 0;
-    overflow: visible;
+    overflow: hidden;
     background: transparent;
     color: inherit;
   }
@@ -269,6 +274,21 @@
 }
 
 @layer components {
+  .modal-panel {
+    max-height: var(--modal-max-height, calc(var(--app-height) - 2rem));
+  }
+
+  .modal-panel-chapters {
+    height: min(42rem, var(--modal-max-height, calc(var(--app-height) - 2rem)));
+  }
+
+  .toast-bottom {
+    top: calc(var(--app-top, 0px) + var(--app-height, 100dvh));
+    transform: translateY(
+      calc(-100% - var(--toast-gap, max(1rem, env(safe-area-inset-bottom, 0px))))
+    );
+  }
+
   .wrap {
     width: 100%;
     max-width: 1440px;

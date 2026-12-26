@@ -5,7 +5,7 @@
   import Header from '$lib/components/Header.svelte'
   import OfflineNotice from '$lib/components/OfflineNotice.svelte'
   import PwaUpdatePrompt from '$lib/components/PwaUpdatePrompt.svelte'
-  import { tick } from 'svelte'
+  import { onMount, tick } from 'svelte'
 
   import '../app.css'
   import type { LayoutProps } from './$types'
@@ -14,6 +14,30 @@
   const session = $derived(data.session ?? null)
   const user = $derived(data.user ?? null)
   const isNavigating = $derived(navigating?.to != null)
+
+  onMount(() => {
+    const root = document.documentElement
+    const updateViewportMetrics = () => {
+      const viewport = window.visualViewport
+      const height = viewport?.height ?? window.innerHeight
+      const offsetTop = viewport?.offsetTop ?? 0
+      root.style.setProperty('--app-height', `${height.toFixed(2)}px`)
+      root.style.setProperty('--app-top', `${offsetTop.toFixed(2)}px`)
+    }
+
+    updateViewportMetrics()
+    window.addEventListener('resize', updateViewportMetrics)
+    window.addEventListener('orientationchange', updateViewportMetrics)
+    window.visualViewport?.addEventListener('resize', updateViewportMetrics)
+    window.visualViewport?.addEventListener('scroll', updateViewportMetrics)
+
+    return () => {
+      window.removeEventListener('resize', updateViewportMetrics)
+      window.removeEventListener('orientationchange', updateViewportMetrics)
+      window.visualViewport?.removeEventListener('resize', updateViewportMetrics)
+      window.visualViewport?.removeEventListener('scroll', updateViewportMetrics)
+    }
+  })
 
   let pendingLink: HTMLAnchorElement | null = null
   let pendingClearTimer: ReturnType<typeof setTimeout> | null = null

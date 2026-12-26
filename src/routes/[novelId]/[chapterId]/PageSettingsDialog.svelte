@@ -45,7 +45,7 @@
   onclose={handleDialogClose}
 >
   <div
-    class="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
+    class="modal-panel flex flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
   >
     <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
       <h2
@@ -65,7 +65,7 @@
       </button>
     </div>
 
-    <div class="overflow-y-auto px-5 py-5 sm:px-6">
+    <div class="min-h-0 overflow-y-auto px-5 py-5 sm:px-6">
       <section aria-labelledby="text-settings-heading">
         <h3
           id="text-settings-heading"
