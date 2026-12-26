@@ -926,9 +926,6 @@
               </p>
               <div class="mt-5 flex flex-wrap justify-center gap-2">
                 <a href={`/${novel_id}`} class="reader-btn reader-btn-primary">Back to novel</a>
-                <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
-                  Back to top
-                </button>
               </div>
             </div>
           {/if}
@@ -965,9 +962,6 @@
               </p>
               <div class="mt-5 flex flex-wrap justify-center gap-2">
                 <a href={`/${novel_id}`} class="reader-btn reader-btn-primary">Back to novel</a>
-                <button type="button" class="reader-btn" onclick={() => scrollPage('top')}>
-                  Back to top
-                </button>
               </div>
             </div>
           {/if}
