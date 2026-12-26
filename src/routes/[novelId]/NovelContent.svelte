@@ -208,7 +208,7 @@
   <div class="flex items-center justify-between gap-4 border-b border-line pb-2.5">
     <a
       href="/"
-      class="meta-mono inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-stamp"
+      class="hit-area meta-mono inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-stamp"
     >
       <ArrowLeft size={13} aria-hidden="true" />
       Catalog
@@ -396,7 +396,8 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
+            class="hit-area grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
+            style="--hit-x: 0.375rem"
             aria-label={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
             title={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
             onclick={() => (oldestFirst = !oldestFirst)}
@@ -444,10 +445,10 @@
         {#each displayedChapters as chapter (chapter.id)}
           {@const isCurrent = progressChapter === chapter.chapter_number}
           {@const isRead = readNumbers.includes(chapter.chapter_number)}
-          <div class="flex items-center gap-2 border-b border-line py-1.5">
+          <div class="relative flex items-center gap-2 border-b border-line py-1.5">
             <a
               href={`/${id}/${chapter.chapter_number}`}
-              class="group flex min-w-0 flex-1 items-center gap-3 py-1 transition-colors"
+              class="stretched-link group flex min-w-0 flex-1 items-center gap-3 py-1 transition-colors"
               aria-current={isCurrent ? 'page' : undefined}
             >
               <span

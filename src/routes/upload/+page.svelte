@@ -141,7 +141,7 @@
   <div class="flex items-center justify-between gap-4 border-b border-line pb-2.5">
     <a
       href="/"
-      class="meta-mono inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-stamp"
+      class="hit-area meta-mono inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-stamp"
     >
       <ArrowLeft size={13} aria-hidden="true" />
       Catalog

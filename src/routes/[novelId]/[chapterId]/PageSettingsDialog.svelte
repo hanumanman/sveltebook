@@ -92,7 +92,7 @@
             <input
               id="font-size"
               type="range"
-              class="mt-3 h-2 w-full cursor-pointer accent-stamp"
+              class="mt-3 h-11 w-full cursor-pointer accent-stamp"
               bind:value={pageSettings.fontSize}
               min="0.875"
               max="1.75"
@@ -118,7 +118,7 @@
             <input
               id="line-height"
               type="range"
-              class="mt-3 h-2 w-full cursor-pointer accent-stamp"
+              class="mt-3 h-11 w-full cursor-pointer accent-stamp"
               bind:value={pageSettings.lineHeight}
               min="1.2"
               max="2.4"

@@ -25,7 +25,7 @@
   <span aria-hidden="true">·</span>
   <button
     type="button"
-    class="inline-flex h-8 cursor-pointer items-center rounded-[2px] px-2 font-ui text-[13px] font-semibold text-stamp transition-colors hover:bg-hover hover:text-action disabled:cursor-not-allowed disabled:opacity-50"
+    class="hit-area inline-flex h-8 cursor-pointer items-center rounded-[2px] px-2 font-ui text-[13px] font-semibold text-stamp transition-colors hover:bg-hover hover:text-action disabled:cursor-not-allowed disabled:opacity-50"
     disabled={pending}
     onclick={onUndo}
   >

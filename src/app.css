@@ -458,6 +458,7 @@
   }
 
   .link-quiet {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -467,6 +468,16 @@
     color: var(--color-ink-soft);
     text-decoration: none;
     transition: color 160ms ease;
+  }
+
+  .link-quiet::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.25rem;
+    left: -0.25rem;
+    height: max(100%, 1.5rem);
+    transform: translateY(-50%);
   }
 
   .link-quiet:hover {
@@ -726,6 +737,44 @@
     background: color-mix(in srgb, var(--color-ink) 10%, var(--color-sheet));
     animation: skeleton-pulse 1.5s ease-in-out infinite;
   }
+
+  .hit-area,
+  .btn-sm,
+  .toolbar-btn,
+  .reader-btn,
+  .row-control-btn {
+    position: relative;
+  }
+
+  .hit-area::after,
+  .btn-sm::after,
+  .toolbar-btn::after,
+  .reader-btn::after,
+  .row-control-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(var(--hit-x, 0.1875rem) * -1);
+    left: calc(var(--hit-x, 0.1875rem) * -1);
+    height: max(100%, 2.75rem);
+    transform: translateY(-50%);
+  }
+
+  .toolbar-btn,
+  .row-control-btn {
+    --hit-x: 0.125rem;
+  }
+
+  .row-control-btn {
+    --hit-x: 0.1875rem;
+  }
+
+  .stretched-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
 }
 
 .is-navigation-pending {
@@ -752,8 +801,8 @@ main h1[tabindex='-1']:focus-visible,
   }
 
   .row-control-btn {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }
 

@@ -74,7 +74,7 @@
   <div class="wrap flex h-16 items-center justify-between gap-2">
     <a
       href="/"
-      class="group inline-flex shrink-0 items-center gap-2 sm:gap-2.5"
+      class="hit-area group inline-flex shrink-0 items-center gap-2 sm:gap-2.5"
       aria-label="Blackbook catalog"
     >
       <LogoMark class="h-7 w-7 shrink-0" />
@@ -89,7 +89,7 @@
       <a
         href="/"
         class={cn(
-          'hidden px-2 py-2 text-[13px] font-medium transition-colors hover:text-ink sm:inline-flex',
+          'hit-area hidden px-2 py-2 text-[13px] font-medium transition-colors hover:text-ink sm:inline-flex',
           path === '/'
             ? 'font-semibold text-action underline decoration-1 underline-offset-4'
             : 'text-ink-soft'
@@ -133,6 +133,7 @@
               variant="ghost"
               size="sm"
               class="px-2"
+              style="--hit-x: 0.3125rem"
               aria-label="Log out"
               title="Log out"
             >

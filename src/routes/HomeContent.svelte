@@ -108,7 +108,8 @@
           <button
             type="button"
             onclick={() => (searchTerm = '')}
-            class="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-xs text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+            class="hit-area absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-xs text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+            style="--hit-x: 0.375rem"
             aria-label="Clear search"
             title="Clear search"
           >
@@ -266,13 +267,9 @@
 
         {#if featured}
           <article
-            class="order-2 grid grid-cols-1 gap-5 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-6 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid-cols-[148px_minmax(0,1fr)] lg:gap-8"
+            class="group relative order-2 grid grid-cols-1 gap-5 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-6 lg:order-none lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:grid-cols-[148px_minmax(0,1fr)] lg:gap-8"
           >
-            <a
-              href={`/${featured.id}`}
-              class="block w-32 self-start sm:w-full sm:max-w-37"
-              aria-label={`Open ${featured.novel_name}`}
-            >
+            <div class="block w-32 self-start sm:w-full sm:max-w-37">
               <BookCover
                 title={featured.novel_name}
                 author={featured.novel_author}
@@ -282,15 +279,19 @@
                 index={featuredNumber}
                 tone="manila"
                 priority
-                class="transition-transform duration-200 hover:-translate-y-0.5"
+                class="transition-transform duration-200 group-hover:-translate-y-0.5"
               />
-            </a>
+            </div>
 
             <div class="min-w-0">
               <h2
                 class="max-w-[20ch] font-display text-[2rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-[2.45rem]"
               >
-                <a href={`/${featured.id}`} lang="vi" class="transition-colors hover:text-stamp">
+                <a
+                  href={`/${featured.id}`}
+                  lang="vi"
+                  class="stretched-link transition-colors hover:text-stamp"
+                >
                   {featured.novel_name}
                 </a>
               </h2>
@@ -317,12 +318,14 @@
                 {/if}
               </div>
               <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <LinkButton href={`/${featured.id}`} variant="ink">
+                <LinkButton href={`/${featured.id}`} variant="ink" class="relative z-10">
                   Open novel
                   <ArrowRight size={14} aria-hidden="true" />
                 </LinkButton>
                 {#if (featured.chapter_count ?? 0) > 0}
-                  <a href={`/${featured.id}/1`} class="link-quiet">Read from chapter 1</a>
+                  <a href={`/${featured.id}/1`} class="link-quiet relative z-10">
+                    Read from chapter 1
+                  </a>
                 {/if}
               </div>
             </div>
@@ -386,12 +389,11 @@
           )}
         >
           {#each shelf as result (result.id)}
-            <article animate:flip={{ duration: 180 }} class="flex min-w-0 items-start gap-3.5">
-              <a
-                href={`/${result.id}`}
-                class="block w-21 shrink-0 sm:w-23"
-                aria-label={`Open ${result.novel_name}`}
-              >
+            <article
+              animate:flip={{ duration: 180 }}
+              class="group relative flex min-w-0 items-start gap-3.5"
+            >
+              <div class="block w-21 shrink-0 sm:w-23">
                 <BookCover
                   title={result.novel_name}
                   author={result.novel_author}
@@ -399,15 +401,19 @@
                   genres={result.novel_genre}
                   size="sm"
                   index={novelNumber(result.id)}
-                  class="transition-transform duration-200 hover:-translate-y-0.5"
+                  class="transition-transform duration-200 group-hover:-translate-y-0.5"
                 />
-              </a>
+              </div>
 
               <div class="min-w-0 flex-1">
                 <h3
                   class="font-display text-[1.15rem] leading-[1.08] font-semibold tracking-[-0.015em] text-ink"
                 >
-                  <a href={`/${result.id}`} lang="vi" class="transition-colors hover:text-stamp">
+                  <a
+                    href={`/${result.id}`}
+                    lang="vi"
+                    class="stretched-link transition-colors hover:text-stamp"
+                  >
                     {#if trimmedSearch && result.highlightName}
                       {#each result.segments as segment, index (index)}
                         {#if segment.match}

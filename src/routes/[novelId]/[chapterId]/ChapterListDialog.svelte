@@ -278,14 +278,15 @@
             type="search"
             bind:value={searchQuery}
             placeholder="Search by chapter number or title"
-            class="field h-10 min-h-0 py-2 pr-9 pl-9 text-sm"
+            class="field h-10 min-h-0 py-2 pr-12 pl-9 text-sm"
             autocomplete="off"
           />
           {#if searchQuery}
             <button
               type="button"
               onclick={() => (searchQuery = '')}
-              class="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+              class="hit-area absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+              style="--hit-x: 0.5rem"
               aria-label="Clear chapter search"
             >
               <X size={15} aria-hidden="true" />
@@ -294,7 +295,7 @@
         </div>
         <button
           type="button"
-          class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="hit-area grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
           title={oldestFirst ? 'Show newest chapters first' : 'Show chapters from chapter 1'}
           disabled={chapters.length < 2}
@@ -355,13 +356,13 @@
             <li data-chapter-number={chapter.chapter_number}>
               <div
                 class={cn(
-                  'flex items-center gap-2 rounded-[2px] px-3 py-2 transition-colors',
+                  'relative flex items-center gap-2 rounded-[2px] px-3 py-2 transition-colors',
                   isCurrent ? 'bg-manila' : 'hover:bg-field'
                 )}
               >
                 <a
                   href={`/${novelId}/${chapter.chapter_number}`}
-                  class="flex min-w-0 flex-1 items-center gap-3 py-1"
+                  class="stretched-link flex min-w-0 flex-1 items-center gap-3 py-1"
                   aria-current={isCurrent ? 'page' : undefined}
                   onclick={toggleDialogFn}
                 >

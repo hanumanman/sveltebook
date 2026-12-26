@@ -142,7 +142,7 @@
 
 {#if signedIn || isCurrent}
   <div
-    class="flex shrink-0 items-center gap-1.5"
+    class="relative z-10 flex shrink-0 items-center gap-1.5"
     style={`--chapter-actions-anchor: ${anchorName};`}
   >
     {#if signedIn && isRead}
