@@ -4,9 +4,7 @@ Blackbook uses Lighthouse CI to track Core Web Vitals on the key reader routes.
 
 ## What runs in CI
 
-The workflow file is stored at `docs/lighthouse-workflow.yml`.
-Move it to `.github/workflows/lighthouse.yml` to run it on GitHub Actions.
-The push token for this change lacked the `workflow` scope, so GitHub rejected the active path.
+The workflow `.github/workflows/lighthouse.yml` runs Lighthouse CI on pull requests and on manual dispatch.
 The configuration is in `lighthouserc.cjs`.
 
 The audit collects three runs per route with mobile emulation.
