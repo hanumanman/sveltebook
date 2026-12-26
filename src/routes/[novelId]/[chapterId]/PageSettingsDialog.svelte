@@ -43,9 +43,12 @@
   class="modal-dialog"
   aria-labelledby="settings-title"
   onclose={handleDialogClose}
+  onclick={(event) => {
+    if (event.target === event.currentTarget) toggleDialogFn()
+  }}
 >
   <div
-    class="modal-panel flex flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
+    class="modal-panel flex w-full max-w-[720px] flex-col overflow-hidden rounded-[2px] border border-line-strong bg-sheet"
   >
     <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
       <h2

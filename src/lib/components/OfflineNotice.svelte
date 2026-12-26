@@ -22,13 +22,12 @@
 
 {#if offline}
   <div
-    class="toast-bottom pointer-events-none fixed left-4 z-40 max-w-[min(22rem,calc(100vw-2rem))]"
-    style="--toast-gap: max(0.75rem, env(safe-area-inset-bottom, 0px))"
+    class="pointer-events-none fixed inset-0 z-40 flex items-end justify-start px-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
     role="status"
     aria-live="polite"
   >
     <p
-      class="flex items-start gap-2 rounded-[2px] border border-line-strong bg-sheet px-3 py-2 font-ui text-xs leading-snug text-ink"
+      class="flex max-w-[min(22rem,calc(100vw-2rem))] items-start gap-2 rounded-[2px] border border-line-strong bg-sheet px-3 py-2 font-ui text-xs leading-snug text-ink"
     >
       <WifiOff size={14} class="mt-0.5 shrink-0 text-stamp" aria-hidden="true" />
       <span>You are offline. Saved chapters stay available.</span>

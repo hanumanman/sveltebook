@@ -95,9 +95,13 @@
 </script>
 
 {#if updateAvailable}
-  <div class="toast-bottom fixed inset-x-4 z-50 mx-auto max-w-xl" role="status" aria-live="polite">
+  <div
+    class="pointer-events-none fixed inset-0 z-50 flex items-end justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
+    role="status"
+    aria-live="polite"
+  >
     <div
-      class="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-line-strong bg-sheet px-4 py-3 text-ink"
+      class="pointer-events-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-3 rounded-[2px] border border-line-strong bg-sheet px-4 py-3 text-ink"
     >
       <div class="flex min-w-0 items-center gap-2.5">
         <RefreshCw

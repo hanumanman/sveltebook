@@ -159,8 +159,6 @@
 
 @layer base {
   html {
-    --app-height: 100dvh;
-    --app-top: 0px;
     background-color: var(--color-field);
     color: var(--color-ink);
     color-scheme: light;
@@ -254,18 +252,25 @@
   }
 
   dialog.modal-dialog {
-    --modal-max-height: calc(
-      var(--app-height) - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
-    );
-    width: min(720px, calc(100vw - 2rem));
+    position: fixed;
+    inset: 0;
+    width: auto;
     max-width: none;
-    max-height: var(--modal-max-height);
-    margin: auto;
-    padding: 0;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
     border: 0;
     overflow: hidden;
     background: transparent;
     color: inherit;
+  }
+
+  dialog.modal-dialog[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   dialog.modal-dialog:focus-visible {
@@ -275,18 +280,11 @@
 
 @layer components {
   .modal-panel {
-    max-height: var(--modal-max-height, calc(var(--app-height) - 2rem));
+    max-height: 100%;
   }
 
   .modal-panel-chapters {
-    height: min(42rem, var(--modal-max-height, calc(var(--app-height) - 2rem)));
-  }
-
-  .toast-bottom {
-    top: calc(var(--app-top, 0px) + var(--app-height, 100dvh));
-    transform: translateY(
-      calc(-100% - var(--toast-gap, max(1rem, env(safe-area-inset-bottom, 0px))))
-    );
+    height: min(42rem, 100%);
   }
 
   .wrap {
