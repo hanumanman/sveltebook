@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InstallApp from './InstallApp.svelte'
   import LogoMark from './LogoMark.svelte'
 </script>
 
@@ -14,6 +15,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-ink-soft">
+      <InstallApp />
       <p class="text-ink-muted">
         © {new Date().getFullYear()} Blackbook. No rights reserved.
       </p>

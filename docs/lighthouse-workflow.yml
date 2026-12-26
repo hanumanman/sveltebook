@@ -1,0 +1,89 @@
+name: Lighthouse CI
+
+# Lightweight Core Web Vitals check (LCP, CLS, TBT as INP proxy) on key routes.
+# Required repository secrets for the local preview run:
+#   DATABASE_URL, DATABASE_AUTH_TOKEN
+# If these secrets are missing (for example on fork PRs), the audit is skipped.
+# Optional secrets: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (placeholders are used when absent).
+# To audit a deployed URL instead, run this workflow manually and set the url input.
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Base URL to audit. Leave empty to build and audit the local preview.
+        required: false
+        type: string
+        default: ''
+      routes:
+        description: Comma-separated route paths to audit.
+        required: false
+        type: string
+        default: '/,/1,/1/1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_URL: http://127.0.0.1:4173
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_AUTH_TOKEN: ${{ secrets.DATABASE_AUTH_TOKEN }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID || 'ci-placeholder' }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET || 'ci-placeholder' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve audit target
+        id: target
+        env:
+          INPUT_URL: ${{ inputs.url }}
+        run: |
+          if [ -n "$INPUT_URL" ]; then
+            echo "mode=remote" >> "$GITHUB_OUTPUT"
+            echo "base_url=${INPUT_URL%/}" >> "$GITHUB_OUTPUT"
+          elif [ -n "$DATABASE_URL" ] && [ -n "$DATABASE_AUTH_TOKEN" ]; then
+            echo "mode=local" >> "$GITHUB_OUTPUT"
+            echo "base_url=" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            echo "base_url=" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Lighthouse CI. Set DATABASE_URL and DATABASE_AUTH_TOKEN repository secrets, or dispatch this workflow with a url input."
+          fi
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.target.outputs.mode == 'local'
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        if: steps.target.outputs.mode == 'local'
+        run: bun install --frozen-lockfile
+
+      - name: Build app
+        if: steps.target.outputs.mode == 'local'
+        run: bun run build
+
+      - name: Run Lighthouse CI
+        if: steps.target.outputs.mode != 'skip'
+        env:
+          LHCI_BASE_URL: ${{ steps.target.outputs.base_url }}
+          LHCI_ROUTES: ${{ inputs.routes }}
+        run: npx --yes @lhci/cli@0.14.0 autorun --config=./lighthouserc.cjs
+
+      - name: Upload Lighthouse reports
+        if: always() && steps.target.outputs.mode != 'skip'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          retention-days: 14
+          if-no-files-found: ignore

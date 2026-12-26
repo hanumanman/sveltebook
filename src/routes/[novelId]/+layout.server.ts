@@ -13,7 +13,7 @@ export const load: LayoutServerLoad = async ({ params, locals }) => {
   const userId = locals.user?.id
 
   return {
-    novel: getNovelFromId(novelId),
+    novel: await getNovelFromId(novelId),
     progress: userId ? getProgress(novelId, userId) : Promise.resolve(null),
     readChapterNumbers: userId
       ? getReadChapterNumbers(userId, novelId)

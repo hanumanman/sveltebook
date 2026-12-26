@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { browser } from '$app/environment'
   import ChapterRowControls from '$lib/components/ChapterRowControls.svelte'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { cn } from '$lib/utils'
@@ -119,15 +118,6 @@
   })
 
   $effect(() => {
-    if (browser && open) {
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-  })
-
-  $effect(() => {
     if (!open) return
     let cancelled = false
     void tick().then(() => {
@@ -237,12 +227,6 @@
     currentPage = Math.min(pageCount, Math.max(1, page))
   }
 
-  function handleBackdropClick(event: MouseEvent) {
-    if (event.target === dialogEl) {
-      toggleDialogFn()
-    }
-  }
-
   function handleDialogClose() {
     if (open) toggleDialogFn()
   }
@@ -250,11 +234,11 @@
 
 <dialog
   bind:this={dialogEl}
+  closedby="any"
   class="modal-dialog"
   style="width: min(600px, calc(100vw - 2rem));"
   aria-labelledby="chapter-list-title"
   tabindex="-1"
-  onclick={handleBackdropClick}
   onclose={handleDialogClose}
 >
   <div
@@ -270,7 +254,7 @@
       <button
         type="button"
         onclick={toggleDialogFn}
-        class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
+        class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
         aria-label="Close chapter list"
         title="Close chapter list"
       >
@@ -434,7 +418,7 @@
 
     {#if loaded && (chapters.length > 0 || chapterCount > 0)}
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3">
-        <p class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted tabular-nums">
+        <p class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
           {#if filteredChapters.length === 0}
             Showing 0 of {chapters.length}
           {:else}
@@ -445,26 +429,26 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+            class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Previous page"
             title="Previous page"
             disabled={currentPage <= 1}
             onclick={() => goToPage(currentPage - 1)}
           >
-            <ChevronLeft size={15} aria-hidden="true" />
+            <ChevronLeft size={16} aria-hidden="true" />
           </button>
-          <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted tabular-nums">
+          <span class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
             Page {currentPage} of {pageCount}
           </span>
           <button
             type="button"
-            class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+            class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
             aria-label="Next page"
             title="Next page"
             disabled={currentPage >= pageCount}
             onclick={() => goToPage(currentPage + 1)}
           >
-            <ChevronRight size={15} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </div>
       </div>

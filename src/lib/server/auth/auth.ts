@@ -1,3 +1,4 @@
+import { dev } from '$app/environment'
 import { db } from '$lib/server/db'
 import * as table from '$lib/server/db/schema'
 import { sha256 } from '@oslojs/crypto/sha2'
@@ -67,10 +68,13 @@ export async function invalidateSession(sessionId: string) {
   await db.delete(table.sessionTable).where(eq(table.sessionTable.id, sessionId))
 }
 
+// TODO: Move to the __Host- cookie prefix after a production-only HTTPS rollout
+// with a forced sign-out. The prefix requires Secure and would break HTTP dev.
 export function setSessionTokenCookie(event: RequestEvent, token: string, expiresAt: Date) {
   event.cookies.set(sessionCookieName, token, {
     httpOnly: true,
     sameSite: 'lax',
+    secure: !dev,
     expires: expiresAt,
     path: '/'
   })
@@ -80,6 +84,7 @@ export function deleteSessionTokenCookie(event: RequestEvent) {
   event.cookies.delete(sessionCookieName, {
     httpOnly: true,
     sameSite: 'lax',
+    secure: !dev,
     maxAge: 0,
     path: '/'
   })

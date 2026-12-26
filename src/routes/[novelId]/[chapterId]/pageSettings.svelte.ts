@@ -102,7 +102,7 @@ export const themes = {
 export type TTheme = keyof typeof themes
 
 const defaultSettings: PageSettings = {
-  fontSize: 18,
+  fontSize: 1.125,
   lineHeight: 1.65,
   theme: 'default',
   infiniteReading: false
@@ -116,10 +116,24 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-const minFontSize = 14
-const maxFontSize = 28
+const minFontSize = 0.875
+const maxFontSize = 1.75
 const minLineHeight = 1.2
 const maxLineHeight = 2.4
+
+function getDefaultSettings(): PageSettings {
+  const theme: TTheme =
+    browser && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default'
+  return { ...defaultSettings, theme }
+}
+
+function normalizeFontSize(raw: unknown): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return defaultSettings.fontSize
+  }
+  const rem = raw > 3 ? raw / 16 : raw
+  return clamp(rem, minFontSize, maxFontSize)
+}
 
 function getStoredSettings(): PageSettings {
   if (!browser) {
@@ -128,21 +142,17 @@ function getStoredSettings(): PageSettings {
 
   const stored = localStorage.getItem('pageSettings')
   if (!stored) {
-    return { ...defaultSettings }
+    return getDefaultSettings()
   }
 
   try {
     const parsed: unknown = JSON.parse(stored)
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      return { ...defaultSettings }
+      return getDefaultSettings()
     }
     const storedSettings = parsed as Record<string, unknown>
     const theme = isValidTheme(storedSettings.theme) ? storedSettings.theme : defaultSettings.theme
-    const rawFontSize = storedSettings.fontSize
-    const fontSize =
-      typeof rawFontSize === 'number' && Number.isFinite(rawFontSize)
-        ? clamp(rawFontSize, minFontSize, maxFontSize)
-        : defaultSettings.fontSize
+    const fontSize = normalizeFontSize(storedSettings.fontSize)
     const rawLineHeight = storedSettings.lineHeight
     const lineHeight =
       typeof rawLineHeight === 'number' && Number.isFinite(rawLineHeight)
@@ -154,7 +164,7 @@ function getStoredSettings(): PageSettings {
         : defaultSettings.infiniteReading
     return { fontSize, lineHeight, theme, infiniteReading }
   } catch {
-    return { ...defaultSettings }
+    return getDefaultSettings()
   }
 }
 

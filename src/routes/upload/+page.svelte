@@ -11,37 +11,79 @@
     Loader2,
     UploadCloud
   } from 'lucide-svelte'
-  import Dropzone from 'svelte-file-dropzone'
+  import { tick } from 'svelte'
 
-  import type { PageData } from './$types'
+  import type { PageProps } from './$types'
 
-  export let data: PageData
+  let { data }: PageProps = $props()
 
-  let mode: 'upload' | 'create' = 'upload'
-  let selectedNovelId = ''
-  let text = ''
-  let file: File | undefined
-  let parsedChapters: { number: string; title: string }[] = []
-  let isUploading = false
-  let uploadStatus = ''
-  let statusKind: 'success' | 'error' = 'success'
+  type StatusKind = 'success' | 'error'
 
-  function handleFilesSelect(e: CustomEvent) {
-    const { acceptedFiles } = e.detail
-    if (!acceptedFiles || acceptedFiles.length === 0) return
+  let mode = $state<'upload' | 'create'>('upload')
+  let selectedNovelId = $state('')
+  let text = $state('')
+  let file = $state<File | undefined>(undefined)
+  let parsedChapters = $state<{ number: string; title: string }[]>([])
+  let fileError = $state('')
+  let isDragging = $state(false)
+  let isUploading = $state(false)
+  let isCreating = $state(false)
+  let uploadStatus = $state('')
+  let statusKind = $state<StatusKind>('success')
+  let uploadHeading: HTMLHeadingElement | undefined = $state()
 
-    file = acceptedFiles[0]
+  const canUpload = $derived(Boolean(selectedNovelId && text && !isUploading))
+
+  function selectFile(selectedFile: File) {
+    if (!selectedFile.name.toLowerCase().endsWith('.txt') && selectedFile.type !== 'text/plain') {
+      fileError = 'Choose a .txt plain text file.'
+      return
+    }
+    fileError = ''
+    file = selectedFile
+    text = ''
+    parsedChapters = []
     const reader = new FileReader()
     reader.onload = (event) => {
       const result = event.target?.result
       if (typeof result === 'string') {
         text = result
-        parseChapters(text)
+        parseChapters(result)
+        if (parsedChapters.length === 0) {
+          fileError = 'No chapter headings found. Use headings like “Chương 1: Chapter title”.'
+        }
       }
     }
-    if (file) {
-      reader.readAsText(file)
+    reader.onerror = () => {
+      fileError = 'Could not read this file. Choose another .txt file.'
     }
+    reader.readAsText(selectedFile)
+  }
+
+  function handleFileInput(event: Event & { currentTarget: HTMLInputElement }) {
+    const selectedFile = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!selectedFile) return
+    selectFile(selectedFile)
+  }
+
+  function handleDragOver(event: DragEvent) {
+    event.preventDefault()
+    isDragging = true
+  }
+
+  function handleDragLeave(event: DragEvent) {
+    const current = event.currentTarget as HTMLElement | null
+    const related = event.relatedTarget
+    if (current && related instanceof Node && current.contains(related)) return
+    isDragging = false
+  }
+
+  function handleDrop(event: DragEvent) {
+    event.preventDefault()
+    isDragging = false
+    const droppedFile = event.dataTransfer?.files?.[0]
+    if (droppedFile) selectFile(droppedFile)
   }
 
   function parseChapters(content: string) {
@@ -57,18 +99,22 @@
     parsedChapters = chapters
   }
 
-  function handleCreateResult({ result }: { result: unknown }) {
+  async function handleCreateResult({ result }: { result: unknown }) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const res = result as any
     if (res.type === 'success') {
       statusKind = 'success'
       uploadStatus = 'Novel created successfully. You can now upload chapters.'
-      invalidateAll().then(() => {
-        if (res.data?.novelId) {
-          selectedNovelId = res.data.novelId.toString()
-          mode = 'upload'
-        }
-      })
+      await invalidateAll()
+      if (res.data?.novelId) {
+        selectedNovelId = res.data.novelId.toString()
+        mode = 'upload'
+        await tick()
+        uploadHeading?.focus()
+      }
+    } else {
+      statusKind = 'error'
+      uploadStatus = 'Could not create the novel. Check the fields and try again.'
     }
   }
 
@@ -122,6 +168,7 @@
           uploadStatus = ''
         }}
         aria-pressed={mode === 'upload'}
+        aria-controls="upload-panel"
       >
         Upload chapters
       </button>
@@ -133,6 +180,7 @@
           uploadStatus = ''
         }}
         aria-pressed={mode === 'create'}
+        aria-controls="create-panel"
       >
         Create novel
       </button>
@@ -144,6 +192,8 @@
           ? 'border-success/40 bg-success-bg text-success'
           : 'border-due/40 bg-error-bg text-error'}"
         role={statusKind === 'error' ? 'alert' : 'status'}
+        aria-live={statusKind === 'error' ? 'assertive' : 'polite'}
+        aria-atomic="true"
       >
         {#if statusKind === 'success'}
           <CheckCircle2 size={18} class="mt-0.5 shrink-0" aria-hidden="true" />
@@ -156,12 +206,15 @@
 
     {#if mode === 'upload'}
       <section
+        id="upload-panel"
         class="mt-5 rounded-[2px] border border-line-strong bg-sheet p-5 sm:p-7"
         aria-labelledby="upload-heading"
       >
         <h2
           id="upload-heading"
-          class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]"
+          bind:this={uploadHeading}
+          tabindex="-1"
+          class="font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] focus:outline-none"
         >
           Upload or update chapters
         </h2>
@@ -186,6 +239,7 @@
               name="novelId"
               bind:value={selectedNovelId}
               class="field mt-2"
+              aria-describedby="novel-help"
               required
             >
               <option value="" disabled>Choose a book</option>
@@ -201,18 +255,37 @@
                 <option value="" disabled>Could not load novels</option>
               {/await}
             </select>
+            <p id="novel-help" class="mt-1.5 font-reading text-sm text-ink-soft">
+              Choose the novel to add or update chapters in.
+            </p>
           </div>
 
           <div>
-            <p class="label-caps text-ink-soft">Text file</p>
-            <div class="mt-2">
-              <Dropzone
+            <label id="file-upload-label" for="file-upload" class="label-caps block text-ink-soft"
+              >Text file</label
+            >
+            <div
+              role="group"
+              aria-labelledby="file-upload-label"
+              class="relative mt-2 flex min-h-40 flex-col items-center justify-center rounded-[2px] border border-dashed px-4 py-7 text-center transition-colors focus-within:border-stamp focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-stamp {isDragging
+                ? 'border-stamp bg-hover'
+                : 'border-line-strong bg-field hover:border-ink-muted hover:bg-hover'}"
+              ondragover={handleDragOver}
+              ondragleave={handleDragLeave}
+              ondrop={handleDrop}
+            >
+              <input
                 id="file-upload"
-                on:drop={handleFilesSelect}
-                accept=".txt"
-                containerClasses="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed border-line-strong bg-field px-4 py-7 text-center transition-colors hover:border-ink-muted hover:bg-hover"
-                disableDefaultStyles={true}
-              >
+                type="file"
+                accept=".txt,text/plain"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-describedby={fileError
+                  ? 'file-upload-help file-upload-error'
+                  : 'file-upload-help'}
+                aria-invalid={fileError ? 'true' : undefined}
+                onchange={handleFileInput}
+              />
+              <div class="pointer-events-none flex flex-col items-center justify-center">
                 {#if file}
                   <FileText size={26} strokeWidth={1.7} class="text-stamp" aria-hidden="true" />
                   <p class="mt-3 font-display text-base font-semibold break-all text-ink">
@@ -234,14 +307,19 @@
                     aria-hidden="true"
                   />
                   <p class="mt-3 font-display text-base font-semibold text-ink">
-                    Drop a .txt file here, or click to choose
-                  </p>
-                  <p class="mt-1.5 font-reading text-sm text-ink-soft">
-                    Chapters use headings like “Chương 1: Title”.
+                    Drop a .txt file here, or choose a file
                   </p>
                 {/if}
-              </Dropzone>
+              </div>
             </div>
+            <p id="file-upload-help" class="mt-2 font-reading text-sm text-ink-soft">
+              Chapters use headings like “Chương 1: Title”.
+            </p>
+            {#if fileError}
+              <p id="file-upload-error" class="mt-1.5 font-reading text-sm text-error" role="alert">
+                {fileError}
+              </p>
+            {/if}
           </div>
 
           {#if parsedChapters.length > 0}
@@ -250,7 +328,7 @@
                 <h3 class="font-display text-lg leading-tight font-semibold tracking-[-0.01em]">
                   File preview
                 </h3>
-                <p class="meta-mono text-ink-muted tabular-nums">
+                <p class="meta-mono text-ink-muted tabular-nums" aria-live="polite">
                   {parsedChapters.length}
                   {parsedChapters.length === 1 ? 'chapter' : 'chapters'} found
                 </p>
@@ -280,7 +358,13 @@
           <textarea class="hidden" name="text" bind:value={text}></textarea>
 
           <div class="flex justify-end">
-            <Button type="submit" size="lg" disabled={!selectedNovelId || !text || isUploading}>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={!canUpload}
+              aria-disabled={!canUpload}
+              aria-busy={isUploading}
+            >
               {#if isUploading}
                 <Loader2 size={16} class="animate-spin" aria-hidden="true" />
                 Processing…
@@ -294,6 +378,7 @@
       </section>
     {:else}
       <section
+        id="create-panel"
         class="mt-5 rounded-[2px] border border-line-strong bg-sheet p-5 sm:p-7"
         aria-labelledby="create-heading"
       >
@@ -311,7 +396,12 @@
           action="?/create_novel"
           method="POST"
           use:enhance={() => {
-            return handleCreateResult
+            isCreating = true
+            uploadStatus = ''
+            return async ({ result }) => {
+              isCreating = false
+              await handleCreateResult({ result })
+            }
           }}
           class="mt-6 flex flex-col gap-5"
         >
@@ -377,9 +467,20 @@
           </div>
 
           <div class="flex justify-end">
-            <Button type="submit" size="lg">
-              <BookPlus size={16} aria-hidden="true" />
-              Create novel
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isCreating}
+              aria-disabled={isCreating}
+              aria-busy={isCreating}
+            >
+              {#if isCreating}
+                <Loader2 size={16} class="animate-spin" aria-hidden="true" />
+                Processing…
+              {:else}
+                <BookPlus size={16} aria-hidden="true" />
+                Create novel
+              {/if}
             </Button>
           </div>
         </form>

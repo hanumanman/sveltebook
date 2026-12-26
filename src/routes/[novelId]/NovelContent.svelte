@@ -204,11 +204,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>{novel_name} · Blackbook</title>
-  <meta name="description" content={novel_description} />
-</svelte:head>
-
 <div class="wrap pt-5 pb-12 lg:pt-6 lg:pb-16">
   <div class="flex items-center justify-between gap-4 border-b border-line pb-2.5">
     <a

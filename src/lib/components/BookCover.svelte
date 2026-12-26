@@ -12,6 +12,7 @@
     size?: Size
     index?: string | number | null
     tone?: Tone
+    priority?: boolean
     class?: string
   }
 
@@ -23,6 +24,7 @@
     size = 'md',
     index = null,
     tone = 'auto',
+    priority = false,
     class: className
   }: Props = $props()
 
@@ -133,7 +135,12 @@
       src={imageLink}
       alt={`Cover of ${title}`}
       class="absolute inset-0 h-full w-full object-cover"
-      loading="lazy"
+      width="400"
+      height="600"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+      referrerpolicy="no-referrer"
       onerror={() => {
         failed = true
       }}

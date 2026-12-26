@@ -407,6 +407,7 @@
       href="%sveltekit.assets%/apple-splash-landscape-dark-1136x640.png"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="text-scale" content="scale" />
     <meta name="theme-color" content="#f3f2ee" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -450,25 +451,32 @@
         const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
         let settings = null
         try {
-          settings = JSON.parse(localStorage.getItem('pageSettings') || 'null')
+          const raw = localStorage.getItem('pageSettings')
+          const parsed = raw ? JSON.parse(raw) : null
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            settings = parsed
+          }
         } catch {
           settings = null
         }
         const root = document.documentElement
-        let fontSize = 18
+        let fontSize = 1.125
         let lineHeight = 1.65
-        if (settings && typeof settings === 'object') {
+        if (settings) {
           if (typeof settings.theme === 'string' && readerThemes.includes(settings.theme)) {
             root.dataset.readerTheme = settings.theme
           }
           if (typeof settings.fontSize === 'number' && Number.isFinite(settings.fontSize)) {
-            fontSize = clamp(settings.fontSize, 14, 28)
+            const rem = settings.fontSize > 3 ? settings.fontSize / 16 : settings.fontSize
+            fontSize = clamp(rem, 0.875, 1.75)
           }
           if (typeof settings.lineHeight === 'number' && Number.isFinite(settings.lineHeight)) {
             lineHeight = clamp(settings.lineHeight, 1.2, 2.4)
           }
+        } else {
+          root.dataset.readerTheme = dark ? 'dark' : 'default'
         }
-        root.style.setProperty('--reader-font-size', fontSize + 'px')
+        root.style.setProperty('--reader-font-size', fontSize + 'rem')
         root.style.setProperty('--reader-line-height', String(lineHeight))
       })()
     </script>

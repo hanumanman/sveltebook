@@ -8,6 +8,9 @@ export const actions: Actions = {
     }
     await invalidateSession(event.locals.session.id)
     deleteSessionTokenCookie(event)
+    event.setHeaders({
+      'Clear-Site-Data': '"cookies", "storage", "cache"'
+    })
     return redirect(302, '/')
   }
 }

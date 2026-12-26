@@ -210,7 +210,7 @@
         --reader-muted: #5f594d;
         --reader-rule: #d6ccb9;
         --reader-accent: #b8321d;
-        --reader-font-size: 18px;
+        --reader-font-size: 1.125rem;
         --reader-line-height: 1.65;
         overflow: hidden;
         border: 1px solid var(--reader-rule);
@@ -425,7 +425,7 @@
             accent: '#22231f'
           }
         }
-        const DEFAULT_SETTINGS = { fontSize: 18, lineHeight: 1.65, theme: 'default' }
+        const DEFAULT_SETTINGS = { fontSize: 1.125, lineHeight: 1.65, theme: 'default' }
 
         function clamp(value, min, max) {
           return Math.min(max, Math.max(min, value))
@@ -440,7 +440,9 @@
             parsed = null
           }
           if (!parsed || typeof parsed !== 'object') {
-            return { ...DEFAULT_SETTINGS }
+            const theme =
+              document.documentElement.dataset.theme === 'dark' ? 'dark' : DEFAULT_SETTINGS.theme
+            return { ...DEFAULT_SETTINGS, theme }
           }
           const theme =
             typeof parsed.theme === 'string' &&
@@ -449,7 +451,7 @@
               : DEFAULT_SETTINGS.theme
           const fontSize =
             typeof parsed.fontSize === 'number' && Number.isFinite(parsed.fontSize)
-              ? clamp(parsed.fontSize, 14, 28)
+              ? clamp(parsed.fontSize > 3 ? parsed.fontSize / 16 : parsed.fontSize, 0.875, 1.75)
               : DEFAULT_SETTINGS.fontSize
           const lineHeight =
             typeof parsed.lineHeight === 'number' && Number.isFinite(parsed.lineHeight)
@@ -502,7 +504,7 @@
           sheet.style.setProperty('--reader-muted', theme.muted)
           sheet.style.setProperty('--reader-rule', theme.rule)
           sheet.style.setProperty('--reader-accent', theme.accent)
-          sheet.style.setProperty('--reader-font-size', `${settings.fontSize}px`)
+          sheet.style.setProperty('--reader-font-size', `${settings.fontSize}rem`)
           sheet.style.setProperty('--reader-line-height', String(settings.lineHeight))
 
           const padded = String(chapter.number).padStart(2, '0')
@@ -540,7 +542,7 @@
         }
 
         async function init() {
-          const match = /^\/(\d+)\/(\d+)$/.exec(location.pathname)
+          const match = /^\/(\d+)\/(\d+)\/?$/.exec(location.pathname)
           if (!match) return
           const novelId = Number(match[1])
           const chapterNumber = Number(match[2])

@@ -1,6 +1,5 @@
 <script lang="ts">
   import { goto, preloadData, replaceState } from '$app/navigation'
-  import { base } from '$app/paths'
   import ProgressUndoStrip from '$lib/components/ProgressUndoStrip.svelte'
   import { plainContentToParagraphs, scrollPage } from '$lib/utils'
   import { prefetchChapterList } from '$lib/utils/chapterList'
@@ -66,7 +65,7 @@
   })
   $effect(() => {
     const root = document.documentElement
-    root.style.setProperty('--reader-font-size', `${pageSettings.fontSize}px`)
+    root.style.setProperty('--reader-font-size', `${pageSettings.fontSize}rem`)
     root.style.setProperty('--reader-line-height', String(pageSettings.lineHeight))
   })
 
@@ -198,9 +197,15 @@
   }
 
   // Infinite reading state
-  let loadedChapters = $state<
-    Array<{ number: number; name: string; content: string; novelId: number }>
-  >([])
+  interface LoadedChapter {
+    number: number
+    name: string
+    content: string
+    paragraphs: string[]
+    novelId: number
+  }
+
+  let loadedChapters = $state<LoadedChapter[]>([])
   let isLoadingNext = $state(false)
   let loadNextError = $state<string | null>(null)
   let currentMaxChapter = $state(0)
@@ -290,6 +295,7 @@
         number,
         name,
         content,
+        paragraphs,
         novelId: chapterNovelId
       }
     ]
@@ -442,6 +448,7 @@
         number: nextChapterNumber,
         name: chapterData.chapter_name,
         content: chapterData.chapter_content,
+        paragraphs: plainContentToParagraphs(chapterData.chapter_content),
         novelId: requestNovelId
       }
     ]
@@ -623,34 +630,21 @@
   }
 </script>
 
-<svelte:head>
-  <title>{`Chapter ${urlChapterNumber}: ${urlChapterName} · Blackbook`}</title>
-  <meta
-    name="description"
-    content={`Chapter ${urlChapterNumber}: ${urlChapterName} · ${novelName}`}
-  />
-  <link
-    rel="preload"
-    href="{base}/fonts/source-serif-4-latin.woff2"
-    as="font"
-    type="font/woff2"
-    crossorigin="anonymous"
-  />
-  <link
-    rel="preload"
-    href="{base}/fonts/source-serif-4-latin-ext.woff2"
-    as="font"
-    type="font/woff2"
-    crossorigin="anonymous"
-  />
-  <link
-    rel="preload"
-    href="{base}/fonts/archivo-latin.woff2"
-    as="font"
-    type="font/woff2"
-    crossorigin="anonymous"
-  />
-</svelte:head>
+{#snippet chapterBody(loadedChapter: LoadedChapter)}
+  <article
+    lang="vi"
+    class="reader-body dropcap"
+    style="font-size: var(--reader-font-size, 1.125rem); line-height: var(--reader-line-height, 1.65);"
+    aria-label={`Chapter ${loadedChapter.number}: ${loadedChapter.name}`}
+  >
+    {#each loadedChapter.paragraphs as paragraph, paragraphIndex (paragraphIndex)}
+      <p>{paragraph}</p>
+    {/each}
+  </article>
+  {#if signedIn}
+    <div class="h-px w-full" aria-hidden="true" use:chapterEndSensor={loadedChapter.number}></div>
+  {/if}
+{/snippet}
 
 <PageSettingsDialog open={openSettingsDialog} toggleDialogFn={toggleSettingsDialog} {previewText} />
 <ChapterListDialog
@@ -690,10 +684,15 @@
       <div class="hidden min-w-0 flex-1 items-baseline justify-center gap-2 md:flex">
         <span
           class="shrink-0 font-mono text-[0.625rem] font-medium tracking-[0.1em] text-on-band uppercase"
+          style="view-transition-name: sticky-chapter-number"
         >
           Chapter {pad2(urlChapterNumber)}
         </span>
-        <span lang="vi" class="truncate font-reading text-sm text-on-band-muted">
+        <span
+          lang="vi"
+          class="truncate font-reading text-sm text-on-band-muted"
+          style="view-transition-name: sticky-chapter-title"
+        >
           {urlChapterName}
         </span>
       </div>
@@ -832,6 +831,7 @@
             <span
               aria-hidden="true"
               class="font-display text-[3.5rem] leading-[0.78] font-semibold tracking-[-0.04em] sm:text-[4rem]"
+              style="view-transition-name: chapter-number"
             >
               {pad2(chapter_number)}
             </span>
@@ -840,6 +840,7 @@
               <h1
                 lang="vi"
                 class="mt-1 font-display text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.875rem]"
+                style="view-transition-name: chapter-title"
               >
                 {chapter_name}
               </h1>
@@ -858,36 +859,23 @@
               use:chapterVisibilitySensor={loadedChapter.number}
             ></div>
             {#if index > 0}
-              <div
-                class="mx-auto mb-5 max-w-[68ch] border-t pt-8"
-                style="border-color: var(--reader-rule);"
-              >
-                <p class="reader-note">Chapter {pad2(loadedChapter.number)}</p>
-                <h2
-                  lang="vi"
-                  class="mt-1.5 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]"
+              <div class="[content-visibility:auto] [contain-intrinsic-size:auto_1200px]">
+                <div
+                  class="mx-auto mb-5 max-w-[68ch] border-t pt-8"
+                  style="border-color: var(--reader-rule);"
                 >
-                  {loadedChapter.name}
-                </h2>
+                  <p class="reader-note">Chapter {pad2(loadedChapter.number)}</p>
+                  <h2
+                    lang="vi"
+                    class="mt-1.5 font-display text-[1.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]"
+                  >
+                    {loadedChapter.name}
+                  </h2>
+                </div>
+                {@render chapterBody(loadedChapter)}
               </div>
-            {/if}
-
-            <article
-              lang="vi"
-              class="reader-body dropcap"
-              style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
-              aria-label={`Chapter ${loadedChapter.number}: ${loadedChapter.name}`}
-            >
-              {#each plainContentToParagraphs(loadedChapter.content) as paragraph, paragraphIndex (paragraphIndex)}
-                <p>{paragraph}</p>
-              {/each}
-            </article>
-            {#if signedIn}
-              <div
-                class="h-px w-full"
-                aria-hidden="true"
-                use:chapterEndSensor={loadedChapter.number}
-              ></div>
+            {:else}
+              {@render chapterBody(loadedChapter)}
             {/if}
           {/each}
 
@@ -948,7 +936,7 @@
           <article
             lang="vi"
             class="reader-body dropcap"
-            style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
+            style="font-size: var(--reader-font-size, 1.125rem); line-height: var(--reader-line-height, 1.65);"
             aria-label={`Chapter ${chapter_number}: ${chapter_name}`}
           >
             {#if paragraphs.length > 0}

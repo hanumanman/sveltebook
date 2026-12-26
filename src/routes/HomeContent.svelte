@@ -65,18 +65,16 @@
 
   function handleSearchSubmit(event: SubmitEvent) {
     event.preventDefault()
+    const heading = document.getElementById('shelf-heading')
+    if (!heading) return
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+    heading.focus()
   }
 </script>
 
-<svelte:head>
-  <title>Blackbook · Find your next installment</title>
-  <meta
-    name="description"
-    content="Browse serialized novels, resume your saved chapter, and read comfortably on any screen."
-  />
-</svelte:head>
-
 <div class="wrap pt-5 pb-12 lg:pt-6 lg:pb-16">
+  <h1 class="sr-only">Blackbook catalog</h1>
+
   <div
     class="meta-mono flex items-center justify-between gap-4 border-b border-line pb-2.5 text-ink-muted"
   >
@@ -104,25 +102,19 @@
           aria-label="Search novels by title or author"
           placeholder="Title or author"
           autocomplete="off"
-          class="field field-search h-12 pr-28 pl-10"
+          class="field field-search h-12 pr-12 pl-10"
         />
         {#if searchTerm}
           <button
             type="button"
             onclick={() => (searchTerm = '')}
-            class="absolute top-1/2 right-20 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-xs text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+            class="absolute top-1/2 right-1.5 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-xs text-ink-muted transition-colors hover:bg-hover hover:text-ink"
             aria-label="Clear search"
             title="Clear search"
           >
             <X size={15} aria-hidden="true" />
           </button>
         {/if}
-        <button
-          type="submit"
-          class="btn btn-primary absolute top-1 right-1 bottom-1 h-auto min-h-0 px-3.5 text-[0.625rem] sm:px-4"
-        >
-          Search
-        </button>
       </div>
     </form>
   </div>
@@ -145,6 +137,7 @@
       </div>
       <h2
         id="shelf-heading"
+        tabindex="-1"
         class="mt-4 font-display text-[1.75rem] leading-tight font-semibold tracking-tight"
       >
         {trimmedSearch ? 'No novels match that search' : 'The shelf is empty'}
@@ -288,6 +281,7 @@
                 size="lg"
                 index={featuredNumber}
                 tone="manila"
+                priority
                 class="transition-transform duration-200 hover:-translate-y-0.5"
               />
             </a>
@@ -370,6 +364,7 @@
         >
           <h2
             id="shelf-heading"
+            tabindex="-1"
             class="font-display text-[1.65rem] leading-none font-semibold tracking-tight sm:text-[1.75rem]"
           >
             {trimmedSearch ? 'Search results' : 'The shelf'}
@@ -414,8 +409,13 @@
                 >
                   <a href={`/${result.id}`} lang="vi" class="transition-colors hover:text-stamp">
                     {#if trimmedSearch && result.highlightName}
-                      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                      {@html result.processedString}
+                      {#each result.segments as segment, index (index)}
+                        {#if segment.match}
+                          <mark class="search-hit">{segment.text}</mark>
+                        {:else}
+                          {segment.text}
+                        {/if}
+                      {/each}
                     {:else}
                       {result.novel_name}
                     {/if}
@@ -423,8 +423,13 @@
                 </h3>
                 <p lang="vi" class="mt-1 text-xs font-medium text-ink-soft">
                   {#if trimmedSearch && !result.highlightName}
-                    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                    {@html result.processedString}
+                    {#each result.segments as segment, index (index)}
+                      {#if segment.match}
+                        <mark class="search-hit">{segment.text}</mark>
+                      {:else}
+                        {segment.text}
+                      {/if}
+                    {/each}
                   {:else}
                     {result.novel_author}
                   {/if}

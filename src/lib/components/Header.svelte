@@ -3,7 +3,7 @@
   import { page } from '$app/state'
   import type { SessionValidationResult } from '$lib/server/auth/auth'
   import { cn } from '$lib/utils'
-  import { LogIn, LogOut, Moon, Sun } from 'lucide-svelte'
+  import { LogIn, LogOut, Monitor, Moon, Sun } from 'lucide-svelte'
   import { onMount } from 'svelte'
 
   import Button from './Button.svelte'
@@ -14,28 +14,56 @@
     user: SessionValidationResult['user']
   }
 
+  type ThemeMode = 'light' | 'dark' | 'system'
+
+  const themeLabels: Record<ThemeMode, string> = {
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System'
+  }
+
   let { session, user }: Props = $props()
   const path = $derived(page.url.pathname)
 
+  let mode = $state<ThemeMode>('system')
   let dark = $state(false)
 
-  function applyTheme(nextDark: boolean, persist: boolean) {
-    dark = nextDark
-    document.documentElement.dataset.theme = nextDark ? 'dark' : 'light'
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', nextDark ? '#101417' : '#f3f2ee')
-    if (persist) localStorage.setItem('theme', nextDark ? 'dark' : 'light')
+  const nextMode = $derived<ThemeMode>(
+    mode === 'light' ? 'dark' : mode === 'dark' ? 'system' : 'light'
+  )
+  const currentThemeLabel = $derived(
+    mode === 'system' ? `System (${dark ? 'dark' : 'light'})` : themeLabels[mode]
+  )
+  const themeActionLabel = $derived(
+    `Theme: ${currentThemeLabel}. Switch to ${themeLabels[nextMode].toLowerCase()} theme.`
+  )
+
+  function resolveDark(themeMode: ThemeMode): boolean {
+    if (themeMode === 'light') return false
+    if (themeMode === 'dark') return true
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
   }
 
-  function toggleTheme() {
-    applyTheme(!dark, true)
+  function applyTheme(themeMode: ThemeMode, persist: boolean) {
+    mode = themeMode
+    dark = resolveDark(themeMode)
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', dark ? '#101417' : '#f3f2ee')
+    if (persist) localStorage.setItem('theme', themeMode)
+  }
+
+  function cycleTheme() {
+    applyTheme(nextMode, true)
   }
 
   onMount(() => {
-    dark = document.documentElement.dataset.theme === 'dark'
+    const stored = localStorage.getItem('theme')
+    const initialMode: ThemeMode = stored === 'light' || stored === 'dark' ? stored : 'system'
+    applyTheme(initialMode, false)
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = (event: MediaQueryListEvent) => {
-      if (!localStorage.getItem('theme')) applyTheme(event.matches, false)
+    const handleChange = () => {
+      if (mode === 'system') applyTheme('system', false)
     }
     media.addEventListener('change', handleChange)
     return () => media.removeEventListener('change', handleChange)
@@ -46,11 +74,13 @@
   <div class="wrap flex h-16 items-center justify-between gap-2">
     <a
       href="/"
-      class="group inline-flex shrink-0 items-center gap-2.5"
+      class="group inline-flex shrink-0 items-center gap-2 sm:gap-2.5"
       aria-label="Blackbook catalog"
     >
       <LogoMark class="h-7 w-7 shrink-0" />
-      <span class="font-display text-[1.5rem] leading-none font-bold tracking-[-0.02em] text-ink">
+      <span
+        class="font-display text-[1.375rem] leading-none font-bold tracking-[-0.02em] text-ink sm:text-[1.5rem]"
+      >
         Blackbook
       </span>
     </a>
@@ -70,15 +100,17 @@
       </a>
       <button
         type="button"
-        onclick={toggleTheme}
-        class="grid h-9 w-9 cursor-pointer place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-hover hover:text-ink"
-        aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-        title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+        onclick={cycleTheme}
+        class="grid h-11 w-11 cursor-pointer place-items-center rounded-[2px] text-ink-soft transition-colors hover:bg-hover hover:text-ink"
+        aria-label={themeActionLabel}
+        title={themeActionLabel}
       >
-        {#if dark}
-          <Sun size={16} aria-hidden="true" />
-        {:else}
+        {#if mode === 'system'}
+          <Monitor size={16} aria-hidden="true" />
+        {:else if mode === 'dark'}
           <Moon size={16} aria-hidden="true" />
+        {:else}
+          <Sun size={16} aria-hidden="true" />
         {/if}
       </button>
 
@@ -113,7 +145,7 @@
         <a
           href="/login/google"
           data-sveltekit-preload-data="off"
-          class="btn btn-secondary btn-sm border-action px-2.5 text-action sm:px-3"
+          class="btn btn-secondary btn-sm border-action px-2 text-action sm:px-3"
           aria-label="Sign in with Google"
         >
           <LogIn size={14} aria-hidden="true" />

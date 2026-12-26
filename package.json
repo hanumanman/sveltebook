@@ -8,6 +8,7 @@
     "sync": "svelte-kit sync",
     "build": "bun format && vite build",
     "preview": "vite preview",
+    "perf:ci": "npx --yes @lhci/cli@0.14.0 autorun --config=./lighthouserc.cjs",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",

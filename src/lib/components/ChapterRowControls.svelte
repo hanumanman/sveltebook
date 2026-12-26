@@ -29,11 +29,10 @@
 
   const uid = $props.id()
   const menuId = `chapter-actions-${uid}`
+  const anchorName = `--chapter-actions-${uid}`
 
   let triggerEl = $state<HTMLButtonElement | undefined>()
   let menuEl = $state<HTMLDivElement | undefined>()
-  let menuPosition = $state({ top: 0, left: 0 })
-  let menuReady = $state(false)
 
   const isOpen = $derived(chapterMenuState.openId === uid)
   const hasBefore = $derived(chapterNumber > 1)
@@ -49,13 +48,12 @@
 
   function openMenu() {
     if (disabled) return
-    menuReady = false
     chapterMenuState.openId = uid
   }
 
   function closeMenu(returnFocus = false) {
     if (chapterMenuState.openId === uid) chapterMenuState.openId = null
-    menuReady = false
+    if (menuEl?.matches(':popover-open')) menuEl.hidePopover()
     if (returnFocus) triggerEl?.focus()
   }
 
@@ -67,6 +65,16 @@
   function runBulk(from: number, to: number, nextIsRead: boolean) {
     closeMenu(true)
     onBulkRead(from, to, nextIsRead)
+  }
+
+  function handleMenuToggle(event: ToggleEvent) {
+    if (event.newState === 'open') {
+      if (chapterMenuState.openId === null || chapterMenuState.openId === uid) {
+        chapterMenuState.openId = uid
+      }
+    } else if (chapterMenuState.openId === uid) {
+      chapterMenuState.openId = null
+    }
   }
 
   function handleMenuKeyDown(event: KeyboardEvent) {
@@ -90,72 +98,35 @@
     } else if (event.key === 'End') {
       event.preventDefault()
       items[items.length - 1].focus()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      closeMenu(true)
     } else if (event.key === 'Tab') {
       closeMenu(false)
     }
   }
 
   $effect(() => {
-    if (!isOpen || !triggerEl || !menuEl) {
-      menuReady = false
-      return
-    }
+    const el = menuEl
+    if (!el) return
 
-    const placeMenu = () => {
-      if (!triggerEl || !menuEl) return
-      const rect = triggerEl.getBoundingClientRect()
-      const width = menuEl.offsetWidth
-      const height = menuEl.offsetHeight
-      const margin = 8
-      const maxLeft = Math.max(margin, window.innerWidth - width - margin)
-      const left = Math.min(Math.max(margin, rect.right - width), maxLeft)
-      let top = rect.bottom + 4
-      if (top + height > window.innerHeight - margin) {
-        top = Math.max(margin, rect.top - height - 4)
-      }
-      menuPosition = { top, left }
-      menuReady = true
-    }
-
-    placeMenu()
-    window.addEventListener('resize', placeMenu)
-    window.addEventListener('scroll', placeMenu, true)
-    return () => {
-      window.removeEventListener('resize', placeMenu)
-      window.removeEventListener('scroll', placeMenu, true)
+    if (isOpen && !disabled) {
+      if (!el.matches(':popover-open')) el.showPopover()
+    } else if (el.matches(':popover-open')) {
+      el.hidePopover()
     }
   })
 
   $effect(() => {
-    if (!isOpen) return
+    if (!isOpen || disabled || !menuEl) return
 
-    let cancelled = false
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null
-      if (!target) return
-      if (menuEl?.contains(target) || triggerEl?.contains(target)) return
-      closeMenu(true)
-    }
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      event.stopPropagation()
-      closeMenu(true)
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown, true)
-    document.addEventListener('keydown', handleEscape, true)
+    const id = uid
     tick().then(() => {
-      if (!cancelled && chapterMenuState.openId === uid) {
-        menuEl?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+      if (chapterMenuState.openId === id && menuEl?.matches(':popover-open')) {
+        menuEl.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
       }
     })
-
-    return () => {
-      cancelled = true
-      document.removeEventListener('pointerdown', handlePointerDown, true)
-      document.removeEventListener('keydown', handleEscape, true)
-    }
   })
 
   $effect(() => {
@@ -170,7 +141,10 @@
 </script>
 
 {#if signedIn || isCurrent}
-  <div class="flex shrink-0 items-center gap-1.5">
+  <div
+    class="flex shrink-0 items-center gap-1.5"
+    style={`--chapter-actions-anchor: ${anchorName};`}
+  >
     {#if signedIn && isRead}
       <span
         class="font-mono text-[0.5625rem] font-medium tracking-[0.08em] text-ink-muted uppercase"
@@ -214,54 +188,79 @@
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
         {disabled}
+        style="anchor-name: var(--chapter-actions-anchor)"
         onclick={toggleMenu}
       >
         <MoreHorizontal size={16} aria-hidden="true" />
       </button>
 
-      {#if isOpen}
-        <div
-          bind:this={menuEl}
-          id={menuId}
-          role="menu"
-          tabindex="-1"
-          aria-label={`Chapter ${chapterNumber} actions`}
-          class="fixed z-50 min-w-[220px] max-w-[calc(100vw-1rem)] rounded-[2px] border border-line-strong bg-sheet p-1"
-          style="top: {menuPosition.top}px; left: {menuPosition.left}px; visibility: {menuReady
-            ? 'visible'
-            : 'hidden'};"
-          onkeydown={handleMenuKeyDown}
-        >
-          {#if hasBefore}
-            <button
-              type="button"
-              role="menuitem"
-              class="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-[2px] px-3 py-2 text-left font-ui text-[13px] leading-snug text-ink transition-colors hover:bg-hover focus-visible:bg-hover"
-              onclick={() => runBulk(1, beforeEnd, true)}
-            >
-              <span>Mark chapters {pad2(1)}–{pad2(beforeEnd)} read</span>
-              <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted">
-                {beforeCount}
-                {beforeCount === 1 ? 'chapter' : 'chapters'}
-              </span>
-            </button>
-          {/if}
-          {#if hasAfter}
-            <button
-              type="button"
-              role="menuitem"
-              class="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-[2px] px-3 py-2 text-left font-ui text-[13px] leading-snug text-ink transition-colors hover:bg-hover focus-visible:bg-hover"
-              onclick={() => runBulk(afterStart, lastChapterNumber, false)}
-            >
-              <span>Mark chapters {pad2(afterStart)}–{pad2(lastChapterNumber)} unread</span>
-              <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted">
-                {afterCount}
-                {afterCount === 1 ? 'chapter' : 'chapters'}
-              </span>
-            </button>
-          {/if}
-        </div>
-      {/if}
+      <div
+        bind:this={menuEl}
+        id={menuId}
+        role="menu"
+        popover="auto"
+        tabindex="-1"
+        aria-label={`Chapter ${chapterNumber} actions`}
+        class="chapter-actions-menu z-50 w-max min-w-[220px] max-w-[calc(100vw-1rem)] overflow-visible rounded-[2px] border border-line-strong bg-sheet p-1 text-ink"
+        onkeydown={handleMenuKeyDown}
+        ontoggle={handleMenuToggle}
+      >
+        {#if hasBefore}
+          <button
+            type="button"
+            role="menuitem"
+            class="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-[2px] px-3 py-2 text-left font-ui text-[13px] leading-snug text-ink transition-colors hover:bg-hover focus-visible:bg-hover"
+            onclick={() => runBulk(1, beforeEnd, true)}
+          >
+            <span>Mark chapters {pad2(1)}–{pad2(beforeEnd)} read</span>
+            <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted">
+              {beforeCount}
+              {beforeCount === 1 ? 'chapter' : 'chapters'}
+            </span>
+          </button>
+        {/if}
+        {#if hasAfter}
+          <button
+            type="button"
+            role="menuitem"
+            class="flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-[2px] px-3 py-2 text-left font-ui text-[13px] leading-snug text-ink transition-colors hover:bg-hover focus-visible:bg-hover"
+            onclick={() => runBulk(afterStart, lastChapterNumber, false)}
+          >
+            <span>Mark chapters {pad2(afterStart)}–{pad2(lastChapterNumber)} unread</span>
+            <span class="font-mono text-[0.625rem] tracking-[0.04em] text-ink-muted">
+              {afterCount}
+              {afterCount === 1 ? 'chapter' : 'chapters'}
+            </span>
+          </button>
+        {/if}
+      </div>
     {/if}
   </div>
 {/if}
+
+<style>
+  .chapter-actions-menu {
+    margin: 0;
+    inset: auto;
+  }
+
+  @supports not (anchor-name: --a) {
+    .chapter-actions-menu {
+      margin: auto;
+      inset: 0;
+    }
+  }
+
+  @supports (anchor-name: --a) {
+    .chapter-actions-menu {
+      position-anchor: var(--chapter-actions-anchor);
+      position-area: bottom span-left;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      margin-block: 4px;
+      margin-inline: 0;
+    }
+  }
+</style>

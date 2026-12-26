@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { browser } from '$app/environment'
   import Button from '$lib/components/Button.svelte'
   import { X } from 'lucide-svelte'
 
@@ -25,26 +24,13 @@
       'Chapter text appears here at your chosen size, line height, and theme. Adjust the controls until a long chapter feels easy to read.'
   )
 
+  const formattedFontSize = $derived(Number(pageSettings.fontSize.toFixed(4)))
+
   $effect(() => {
     if (!dialogEl) return
     if (open && !dialogEl.open) dialogEl.showModal()
     if (!open && dialogEl.open) dialogEl.close()
   })
-
-  $effect(() => {
-    if (browser && open) {
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-  })
-
-  function handleBackdropClick(event: MouseEvent) {
-    if (event.target === dialogEl) {
-      toggleDialogFn()
-    }
-  }
 
   function handleDialogClose() {
     if (open) toggleDialogFn()
@@ -53,9 +39,9 @@
 
 <dialog
   bind:this={dialogEl}
+  closedby="any"
   class="modal-dialog"
   aria-labelledby="settings-title"
-  onclick={handleBackdropClick}
   onclose={handleDialogClose}
 >
   <div
@@ -71,7 +57,7 @@
       <button
         type="button"
         onclick={toggleDialogFn}
-        class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
+        class="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-[2px] border border-line-strong bg-sheet text-ink transition-colors hover:bg-hover"
         aria-label="Close reading settings"
         title="Close reading settings"
       >
@@ -100,7 +86,7 @@
                 for="font-size"
                 class="font-mono text-[0.6875rem] font-medium text-ink-muted tabular-nums"
               >
-                {pageSettings.fontSize.toFixed(1)} px
+                {formattedFontSize} rem
               </output>
             </div>
             <input
@@ -108,9 +94,9 @@
               type="range"
               class="mt-3 h-2 w-full cursor-pointer accent-stamp"
               bind:value={pageSettings.fontSize}
-              min="14"
-              max="28"
-              step="0.5"
+              min="0.875"
+              max="1.75"
+              step="0.0625"
             />
           </div>
 
@@ -149,11 +135,11 @@
         >
           Theme
         </h3>
-        <div class="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
+        <div class="mt-3 grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5">
           {#each themesArray as { key, value } (key)}
             <button
               type="button"
-              class="flex min-h-15 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[2px] border px-0.5 py-1 transition-colors {pageSettings.theme ===
+              class="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-[2px] border px-1 py-1.5 transition-colors {pageSettings.theme ===
               key
                 ? 'border-stamp ring-2 ring-stamp ring-offset-2 ring-offset-sheet'
                 : 'border-line-strong hover:border-ink-muted'}"
@@ -167,7 +153,7 @@
             >
               <span class="font-reading text-base leading-none font-semibold">Aa</span>
               <span
-                class="w-full max-w-full text-center font-label text-[0.5rem] leading-[1.15] font-semibold tracking-[0.02em] break-words uppercase"
+                class="w-full max-w-full text-center font-label text-[0.75rem] leading-[1.15] font-semibold tracking-[0.01em] break-words uppercase"
               >
                 {value.label}
               </span>
@@ -184,7 +170,7 @@
           <p
             lang={previewText?.trim() ? 'vi' : undefined}
             class="line-clamp-3 font-reading"
-            style="font-size: var(--reader-font-size, 18px); line-height: var(--reader-line-height, 1.65);"
+            style="font-size: var(--reader-font-size, 1.125rem); line-height: var(--reader-line-height, 1.65);"
           >
             {previewCopy}
           </p>
@@ -214,9 +200,16 @@
       </section>
     </div>
 
-    <div class="flex gap-2 border-t border-line px-5 py-4 sm:px-6">
-      <Button variant="secondary" class="flex-1" onclick={() => pageSettings.reset()}>Reset</Button>
-      <Button class="flex-1" onclick={toggleDialogFn}>Save & close</Button>
+    <div class="border-t border-line px-5 py-4 sm:px-6">
+      <p class="mb-3 text-center font-reading text-[0.8125rem] text-ink-soft">
+        Changes save automatically.
+      </p>
+      <div class="flex gap-2">
+        <Button variant="secondary" class="flex-1" onclick={() => pageSettings.reset()}>
+          Reset
+        </Button>
+        <Button class="flex-1" onclick={toggleDialogFn}>Done</Button>
+      </div>
     </div>
   </div>
 </dialog>

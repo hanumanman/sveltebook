@@ -13,7 +13,7 @@ export const load: PageServerLoad = async ({ params }) => {
   }
 
   return {
-    chapter: getChapter({ chapter_number: chapterId, novelID: novelId })
+    chapter: await getChapter({ chapter_number: chapterId, novelID: novelId })
   }
 }
 

@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { afterNavigate } from '$app/navigation'
+  import { afterNavigate, onNavigate } from '$app/navigation'
   import { navigating } from '$app/state'
   import Footer from '$lib/components/Footer.svelte'
   import Header from '$lib/components/Header.svelte'
+  import OfflineNotice from '$lib/components/OfflineNotice.svelte'
   import PwaUpdatePrompt from '$lib/components/PwaUpdatePrompt.svelte'
   import { tick } from 'svelte'
 
@@ -62,6 +63,13 @@
     const anchor = target.closest<HTMLAnchorElement>('a[href]')
     if (!anchor || !isNavigatingAnchor(anchor)) return
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      event.preventDefault()
+      event.stopPropagation()
+      window.location.assign(anchor.href)
+      return
+    }
+
     clearPendingLink()
     anchor.classList.add('is-navigation-pending')
     anchor.setAttribute('aria-busy', 'true')
@@ -80,6 +88,17 @@
     if (!isNavigating) {
       clearPendingLink()
     }
+  })
+
+  onNavigate((navigation) => {
+    if (typeof document === 'undefined' || !document.startViewTransition) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    return new Promise<void>((resolve) => {
+      document.startViewTransition(async () => {
+        resolve()
+        await navigation.complete
+      })
+    })
   })
 
   afterNavigate(({ from, to, type }) => {
@@ -123,4 +142,5 @@
   <Footer />
 </div>
 
+<OfflineNotice />
 <PwaUpdatePrompt />

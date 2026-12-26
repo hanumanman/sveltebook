@@ -21,56 +21,98 @@ export function getNormalizedString(str: string): string {
     .replace(/đ/g, 'd')
 }
 
+export interface HighlightSegment {
+  text: string
+  match: boolean
+}
+
+const HIGHLIGHT_PRE = '\u0000'
+const HIGHLIGHT_POST = '\u0001'
+
+const options = {
+  pre: HIGHLIGHT_PRE,
+  post: HIGHLIGHT_POST
+}
+
 /**
- * Processes a string with bracketed sections, replacing the brackets with HTML span tags
- * with a yellow text color. Used to highlight matched sections in a search result.
+ * Reads the matched character positions from the rendered string created by fuzzy.
  *
- * @param original - The original unprocessed string
- * @param bracketedString - A string containing the same content as original but with
- * some characters enclosed in square brackets to indicate they should be highlighted
- * @returns A string with bracketed sections replaced by HTML span tags with yellow text styling
- *
- * @example
- * processString("Hello world!", "Hello [wor]ld!")
- * // Returns "Hello <span class="text-yellow-600">wor</span>ld!"
+ * Fuzzy wraps every matched character in the pre and post markers. Walking the
+ * rendered string reproduces which positions of the normalized string matched.
  */
-export function processString(original: string, bracketedString: string): string {
-  let result = ''
-  let bracketCount = 0
+function getMatchedPositions(rendered: string, normalized: string): boolean[] {
+  const matched = new Array<boolean>(normalized.length).fill(false)
+  let renderedIndex = 0
 
-  // Loop through the bracketed string
-  for (let i = 0; i < bracketedString.length; i++) {
-    const char = bracketedString[i]
+  for (let i = 0; i < normalized.length; i++) {
+    if (rendered[renderedIndex] === HIGHLIGHT_PRE) {
+      matched[i] = true
+      renderedIndex += 1
+    }
 
-    // If the character is a bracket, add a bracket to the result
-    if (char === '[') {
-      result += '['
-      result += original[i - bracketCount]
-      result += ']'
-      bracketCount += 2
-      i += 2
-    } else {
-      // If the character is not a bracket, add the original character to the result
-      result += original[i - bracketCount]
+    renderedIndex += 1
+
+    if (matched[i]) {
+      renderedIndex += 1
     }
   }
 
-  const escaped = result
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-
-  return escaped.replace(/\[([^\]]+)\]/g, (_match, p1) => `<mark class="search-hit">${p1}</mark>`)
+  return matched
 }
 
-const options = {
-  pre: '[',
-  post: ']'
+/**
+ * Splits a string into safe highlight segments.
+ *
+ * Fuzzy matches run on the normalized string, so match positions are mapped back to
+ * the original code points before building segments. This keeps Vietnamese diacritics
+ * and every other original character in the displayed text.
+ *
+ * @param original - The original text to display
+ * @param rendered - The normalized text with fuzzy highlight markers
+ * @returns Ordered text segments with a flag that marks matched text
+ */
+export function getHighlightSegments(original: string, rendered: string): HighlightSegment[] {
+  const codePoints = Array.from(original)
+  const normalizedCodePoints = codePoints.map((codePoint) => getNormalizedString(codePoint))
+  const normalized = normalizedCodePoints.join('')
+  const matchedPositions = getMatchedPositions(rendered, normalized)
+
+  const segments: HighlightSegment[] = []
+  let normalizedIndex = 0
+  let previousMatch = false
+
+  codePoints.forEach((codePoint, codePointIndex) => {
+    const normalizedCodePoint = normalizedCodePoints[codePointIndex]
+    let isMatch = false
+
+    if (normalizedCodePoint.length === 0) {
+      // Combining marks stay attached to the preceding base character.
+      isMatch = previousMatch
+    } else {
+      for (let offset = 0; offset < normalizedCodePoint.length; offset++) {
+        if (matchedPositions[normalizedIndex + offset]) {
+          isMatch = true
+          break
+        }
+      }
+      normalizedIndex += normalizedCodePoint.length
+    }
+
+    previousMatch = isMatch
+
+    const lastSegment = segments[segments.length - 1]
+    if (lastSegment && lastSegment.match === isMatch) {
+      lastSegment.text += codePoint
+    } else {
+      segments.push({ text: codePoint, match: isMatch })
+    }
+  })
+
+  return segments
 }
 
 interface INovelResult extends INovel {
-  processedString: string
+  segments: HighlightSegment[]
   highlightName: boolean
 }
 
@@ -87,7 +129,7 @@ interface ISearchArgs {
  * @param {Array<Object>} params.novels - The collection of novels to search through.
  * @returns {INovelResult[]} An array of novel results that match the search term either by name or by author,
  *                           with duplicates removed. Each result includes the original novel object,
- *                           a processed string for display, and a flag indicating whether the match was
+ *                           highlight segments for display, and a flag indicating whether the match was
  *                           found in the name (true) or author (false).
  */
 export function searchHomepage({ searchTerm, novels }: ISearchArgs): INovelResult[] {
@@ -107,14 +149,14 @@ export function searchHomepage({ searchTerm, novels }: ISearchArgs): INovelResul
   // Add explicit type annotation here
   const nameResults: INovelResult[] = nameResult.map((result) => ({
     ...result.original,
-    processedString: processString(result.original.novel_name, result.string),
+    segments: getHighlightSegments(result.original.novel_name, result.string),
     highlightName: true
   }))
 
   // Add explicit type annotation here
   const authorResults: INovelResult[] = authorResult.map((result) => ({
     ...result.original,
-    processedString: processString(result.original.novel_author, result.string),
+    segments: getHighlightSegments(result.original.novel_author, result.string),
     highlightName: false
   }))
 
