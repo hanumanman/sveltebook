@@ -254,23 +254,30 @@
   dialog.modal-dialog {
     position: fixed;
     inset: 0;
-    width: auto;
+    width: 100%;
     max-width: none;
-    height: auto;
+    height: 100%;
     max-height: none;
     margin: 0;
-    padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
-      max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    padding: 0;
     border: 0;
-    overflow: hidden;
+    overflow: visible;
     background: transparent;
     color: inherit;
   }
 
   dialog.modal-dialog[open] {
+    display: block;
+  }
+
+  .modal-shell {
+    position: fixed;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
   }
 
   dialog.modal-dialog:focus-visible {
@@ -280,11 +287,14 @@
 
 @layer components {
   .modal-panel {
+    min-height: 0;
     max-height: 100%;
   }
 
   .modal-panel-chapters {
     height: min(42rem, 100%);
+    min-height: 0;
+    max-height: 100%;
   }
 
   .wrap {
