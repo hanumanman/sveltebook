@@ -3,23 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('theme')
+          if (stored === 'light' || stored === 'dark') {
+            document.querySelector('meta[name="color-scheme"]').content = stored
+          }
+        } catch {}
+      })()
+    </script>
     <meta name="theme-color" content="#f3f2ee" />
     <title>Offline · Blackbook</title>
     <script>
       ;(() => {
-        let stored = null
-        try {
-          stored = localStorage.getItem('theme')
-        } catch {
-          stored = null
+        function applyStoredTheme() {
+          let stored = null
+          try {
+            stored = localStorage.getItem('theme')
+          } catch {
+            stored = null
+          }
+          const override = stored === 'light' || stored === 'dark' ? stored : null
+          const meta = document.querySelector('meta[name="color-scheme"]')
+          if (meta) meta.content = override ?? 'light dark'
+          const dark = override
+            ? override === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', dark ? '#101417' : '#f3f2ee')
         }
-        const dark =
-          stored === 'dark' ||
-          (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        document
-          .querySelector('meta[name="theme-color"]')
-          ?.setAttribute('content', dark ? '#101417' : '#f3f2ee')
+        applyStoredTheme()
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'theme' || event.key === null) applyStoredTheme()
+        })
       })()
     </script>
     <style>
@@ -45,28 +65,22 @@
           U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
       }
       :root {
-        color-scheme: light;
-        --paper: #f3f2ee;
-        --sheet: #fbfaf6;
-        --ink: #1e2830;
-        --muted: #5c686e;
-        --line: #d8d5ca;
-        --accent: #213b57;
-        --on-accent: #fbf8ef;
-        --band: #213b57;
-        --on-band: #fbf8ef;
+        color-scheme: light dark;
+        --paper: light-dark(#f3f2ee, #101417);
+        --sheet: light-dark(#fbfaf6, #181c20);
+        --ink: light-dark(#1e2830, #e7e5de);
+        --muted: light-dark(#5c686e, #939da3);
+        --line: light-dark(#d8d5ca, #2c3238);
+        --accent: light-dark(#213b57, #8fb3d9);
+        --on-accent: light-dark(#fbf8ef, #0f171f);
+        --band: light-dark(#213b57, #223a52);
+        --on-band: light-dark(#fbf8ef, #eef4fb);
       }
-      :root[data-theme='dark'] {
+      :root:has(> head > meta[name='color-scheme'][content='dark']) {
         color-scheme: dark;
-        --paper: #101417;
-        --sheet: #181c20;
-        --ink: #e7e5de;
-        --muted: #939da3;
-        --line: #2c3238;
-        --accent: #8fb3d9;
-        --on-accent: #0f171f;
-        --band: #223a52;
-        --on-band: #eef4fb;
+      }
+      :root:has(> head > meta[name='color-scheme'][content='light']) {
+        color-scheme: light;
       }
       * {
         box-sizing: border-box;

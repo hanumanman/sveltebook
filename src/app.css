@@ -123,45 +123,52 @@
   --color-warning-bg: #f3ead7;
 }
 
-:root[data-theme='dark'] {
+:root {
+  color-scheme: light dark;
+
+  --color-field: light-dark(#f3f2ee, #101417);
+  --color-sheet: light-dark(#fbfaf6, #181c20);
+  --color-stock: light-dark(#fbf8ef, #1c2125);
+  --color-manila: light-dark(#e9e0cb, #2a2721);
+  --color-ink: light-dark(#1e2830, #e7e5de);
+  --color-ink-soft: light-dark(#4d5b63, #b6bec3);
+  --color-ink-muted: light-dark(#5c686e, #939da3);
+  --color-line: light-dark(#d8d5ca, #2c3238);
+  --color-line-strong: light-dark(#b3b0a5, #47515a);
+  --color-hover: light-dark(#ece9e1, #242b32);
+  --color-field-hover: light-dark(#f8f7f2, #1d2226);
+  --color-field-focus: light-dark(#fffdf8, #1b2024);
+
+  --color-action: light-dark(#213b57, #8fb3d9);
+  --color-action-hover: light-dark(#192f46, #aac7e7);
+  --color-action-deep: light-dark(#132538, #c3d9f0);
+  --color-action-text: light-dark(#fbf8ef, #0f171f);
+  --color-band: light-dark(#213b57, #223a52);
+  --color-on-band: light-dark(#fbf8ef, #eef4fb);
+  --color-on-band-muted: light-dark(#cbd9e6, #b7c9da);
+
+  --color-stamp: light-dark(#2f5f8b, #8ab6de);
+  --color-due: light-dark(#b23a2e, #f08b7a);
+  --color-error: light-dark(#a52f24, #f08b7a);
+  --color-error-bg: light-dark(#f6e4df, #2c1c19);
+  --color-success: light-dark(#2d6a4f, #7fc39d);
+  --color-success-bg: light-dark(#e3efe7, #18271f);
+  --color-warning: light-dark(#7c5312, #e0b36a);
+  --color-warning-bg: light-dark(#f3ead7, #292217);
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
   color-scheme: dark;
+}
 
-  --color-field: #101417;
-  --color-sheet: #181c20;
-  --color-stock: #1c2125;
-  --color-manila: #2a2721;
-  --color-ink: #e7e5de;
-  --color-ink-soft: #b6bec3;
-  --color-ink-muted: #939da3;
-  --color-line: #2c3238;
-  --color-line-strong: #47515a;
-  --color-hover: #242b32;
-  --color-field-hover: #1d2226;
-  --color-field-focus: #1b2024;
-
-  --color-action: #8fb3d9;
-  --color-action-hover: #aac7e7;
-  --color-action-deep: #c3d9f0;
-  --color-action-text: #0f171f;
-  --color-band: #223a52;
-  --color-on-band: #eef4fb;
-  --color-on-band-muted: #b7c9da;
-
-  --color-stamp: #8ab6de;
-  --color-due: #f08b7a;
-  --color-error: #f08b7a;
-  --color-error-bg: #2c1c19;
-  --color-success: #7fc39d;
-  --color-success-bg: #18271f;
-  --color-warning: #e0b36a;
-  --color-warning-bg: #292217;
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
 }
 
 @layer base {
   html {
     background-color: var(--color-field);
     color: var(--color-ink);
-    color-scheme: light;
     scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }

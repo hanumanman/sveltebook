@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('theme')
+          if (stored === 'light' || stored === 'dark') {
+            document.querySelector('meta[name="color-scheme"]').content = stored
+          }
+        } catch {}
+      })()
+    </script>
     <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%sveltekit.assets%/favicon.png" type="image/png" />
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
@@ -415,10 +426,14 @@
     <meta name="apple-mobile-web-app-title" content="Blackbook" />
     <style>
       html {
-        background-color: #f3f2ee;
+        color-scheme: light dark;
+        background-color: light-dark(#f3f2ee, #101417);
       }
-      html[data-theme='dark'] {
-        background-color: #101417;
+      html:has(> head > meta[name='color-scheme'][content='light']) {
+        color-scheme: light;
+      }
+      html:has(> head > meta[name='color-scheme'][content='dark']) {
+        color-scheme: dark;
       }
     </style>
     <script>

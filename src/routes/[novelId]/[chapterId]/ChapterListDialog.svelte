@@ -133,7 +133,7 @@
     }
   })
 
-  const orderedChapters = $derived(oldestFirst ? [...chapters].reverse() : chapters)
+  const orderedChapters = $derived(oldestFirst ? chapters.toReversed() : chapters)
 
   const searchTerm = $derived(searchQuery.trim())
 
@@ -179,7 +179,7 @@
       return
     }
 
-    const ordered = orderOldestFirst ? [...list].reverse() : list
+    const ordered = orderOldestFirst ? list.toReversed() : list
     const index = ordered.findIndex((chapter) => chapter.chapter_number === current)
     currentPage = index >= 0 ? Math.floor(index / PAGE_SIZE) + 1 : 1
   })

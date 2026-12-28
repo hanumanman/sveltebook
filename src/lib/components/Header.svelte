@@ -38,6 +38,15 @@
     `Theme: ${currentThemeLabel}. Switch to ${themeLabels[nextMode].toLowerCase()} theme.`
   )
 
+  function readStoredTheme(): ThemeMode {
+    try {
+      const stored = localStorage.getItem('theme')
+      return stored === 'light' || stored === 'dark' ? stored : 'system'
+    } catch {
+      return 'system'
+    }
+  }
+
   function resolveDark(themeMode: ThemeMode): boolean {
     if (themeMode === 'light') return false
     if (themeMode === 'dark') return true
@@ -47,10 +56,18 @@
   function applyTheme(themeMode: ThemeMode, persist: boolean) {
     mode = themeMode
     dark = resolveDark(themeMode)
+    const colorScheme = themeMode === 'system' ? 'light dark' : themeMode
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', colorScheme)
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) meta.setAttribute('content', dark ? '#101417' : '#f3f2ee')
-    if (persist) localStorage.setItem('theme', themeMode)
+    if (!persist) return
+    try {
+      if (themeMode === 'system') localStorage.removeItem('theme')
+      else localStorage.setItem('theme', themeMode)
+    } catch {
+      // Ignore blocked storage; the theme still applies for this page view.
+    }
   }
 
   function cycleTheme() {
@@ -58,15 +75,21 @@
   }
 
   onMount(() => {
-    const stored = localStorage.getItem('theme')
-    const initialMode: ThemeMode = stored === 'light' || stored === 'dark' ? stored : 'system'
-    applyTheme(initialMode, false)
+    applyTheme(readStoredTheme(), false)
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = () => {
+    const handleMediaChange = () => {
       if (mode === 'system') applyTheme('system', false)
     }
-    media.addEventListener('change', handleChange)
-    return () => media.removeEventListener('change', handleChange)
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== 'theme' && event.key !== null) return
+      applyTheme(readStoredTheme(), false)
+    }
+    media.addEventListener('change', handleMediaChange)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      media.removeEventListener('change', handleMediaChange)
+      window.removeEventListener('storage', handleStorage)
+    }
   })
 </script>
 
